@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { Opcion } from "@/locales/tipos";
+import type { Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import { crearSupabase } from "@/supabase";
 import { salir } from "./acciones";
@@ -11,15 +11,8 @@ import { cambiarAgotado } from "./productos/acciones";
 
 export const metadata: Metadata = { title: "Panel | Menuzo" };
 
-type Producto = {
-  id: string;
-  nombre: string;
-  precio: number | null;
-  opciones: Opcion[] | null;
-  foto: string;
-  agotado: boolean;
-};
-type Categoria = { id: string; nombre: string; productos: Producto[] };
+type Fila = Pick<Producto, "id" | "nombre" | "precio" | "opciones" | "foto" | "agotado">;
+type Seccion = { id: string; nombre: string; productos: Fila[] };
 
 export default async function Panel() {
   const supabase = await crearSupabase();
@@ -28,13 +21,13 @@ export default async function Panel() {
 
   // Los permisos de la base hacen que cada administrador reciba solo lo de su local.
   const [local, categorias] = await Promise.all([
-    supabase.from("locales").select("nombre, activo").maybeSingle(),
+    supabase.from("locales").select("nombre, ruta, activo").maybeSingle(),
     supabase
       .from("categorias")
       .select("id, nombre, productos(id, nombre, precio, opciones, foto, agotado)")
       .order("orden")
       .order("orden", { referencedTable: "productos" })
-      .overrideTypes<Categoria[], { merge: false }>(),
+      .overrideTypes<Seccion[], { merge: false }>(),
   ]);
   if (local.error) throw local.error;
   if (categorias.error) throw categorias.error;
@@ -49,6 +42,10 @@ export default async function Panel() {
               ? "Estos son los productos de tu local."
               : "Tu menú está en pausa y tus clientes no lo ven. Comunicate con Menuzo para activarlo."}
           </p>
+          <nav className={styles.enlaces} aria-label="Tu local">
+            {local.data.activo && <Link href={`/n/${local.data.ruta}`}>Ver mi menú</Link>}
+            <Link href="/panel/datos">Datos del local</Link>
+          </nav>
           {categorias.data.length > 0 ? (
             <>
               <Link href="/panel/productos/nuevo" className={styles.agregar}>
@@ -91,7 +88,7 @@ export default async function Panel() {
   );
 }
 
-function FilaProducto({ producto }: { producto: Producto }) {
+function FilaProducto({ producto }: { producto: Fila }) {
   const { id, nombre, precio, opciones, foto, agotado } = producto;
   return (
     <li className={styles.producto}>

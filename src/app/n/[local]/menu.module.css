@@ -184,3 +184,14 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.encabezado img {
+  margin-bottom: 16px;
+  border-radius: 20px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.vacio {
+  padding: 32px 0;
+}

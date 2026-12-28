@@ -2,14 +2,19 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import styles from "../panel.module.css";
+import styles from "./panel.module.css";
 
 const LADO_MAXIMO = 1000;
 
-type Props = { actual?: string; alElegir: (foto: Blob | null) => void };
+type Props = {
+  etiqueta: string;
+  actual?: string;
+  obligatoria?: boolean;
+  alElegir: (foto: Blob | null) => void;
+};
 
-/** Deja elegir una foto y la entrega achicada. Es obligatoria si el producto no tiene una. */
-export function CampoFoto({ actual, alElegir }: Props) {
+/** Deja elegir una foto y la entrega achicada. */
+export function CampoFoto({ etiqueta, actual, obligatoria, alElegir }: Props) {
   const [previa, setPrevia] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
@@ -41,11 +46,11 @@ export function CampoFoto({ actual, alElegir }: Props) {
   return (
     <div className={styles.foto}>
       <label>
-        {actual ? "Cambiar la foto (opcional)" : "Foto"}
+        {etiqueta}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          required={!actual}
+          required={obligatoria}
           onChange={(evento) => elegir(evento.currentTarget)}
         />
       </label>
@@ -57,7 +62,7 @@ export function CampoFoto({ actual, alElegir }: Props) {
       {mostrada && (
         <Image
           src={mostrada}
-          alt="Foto del producto"
+          alt="Imagen elegida"
           width={220}
           height={220}
           unoptimized={Boolean(previa)}

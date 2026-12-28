@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
-import type { Opcion } from "@/locales/tipos";
+import type { Opcion } from "@/menu";
+import { CampoFoto } from "../foto";
 import styles from "../panel.module.css";
 import type { EstadoProducto } from "./acciones";
-import { CampoFoto } from "./foto";
 
 type Props = {
   accion: (anterior: EstadoProducto, datos: FormData) => Promise<EstadoProducto>;
@@ -41,7 +41,12 @@ export function FormularioProducto({ accion, categorias, producto }: Props) {
         startTransition(() => enviar(datos));
       }}
     >
-      <CampoFoto actual={producto?.foto} alElegir={setFoto} />
+      <CampoFoto
+        etiqueta={producto ? "Cambiar la foto (opcional)" : "Foto"}
+        actual={producto?.foto}
+        obligatoria={!producto}
+        alElegir={setFoto}
+      />
       <label>
         Nombre
         <input name="nombre" defaultValue={producto?.nombre} maxLength={80} required />
