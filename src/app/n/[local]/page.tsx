@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { buscarCategorias, buscarLocal, type Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
+import { AlDia } from "./al-dia";
 import styles from "./menu.module.css";
 
 // Cada menú se guarda armado. Los cambios del panel lo rehacen al momento, y lo que se
@@ -33,6 +34,7 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
 
   return (
     <div style={colores}>
+      <AlDia />
       {local.ejemplo && <p className={styles.aviso}>Local de ejemplo, con datos inventados</p>}
       <header className={styles.encabezado}>
         {local.logo && <Image src={local.logo} alt="" width={88} height={88} />}
