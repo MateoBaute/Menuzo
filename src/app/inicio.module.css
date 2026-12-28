@@ -1,0 +1,33 @@
+.pagina {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 56px 20px;
+}
+
+.pagina h1 {
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.pagina > p {
+  margin-top: 10px;
+  color: var(--texto-suave);
+}
+
+.pagina ul {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.pagina a {
+  display: grid;
+  gap: 4px;
+  padding: 20px;
+  border-radius: 16px;
+  color: #fff;
+}
+
+.pagina strong {
+  font-size: 22px;
+}

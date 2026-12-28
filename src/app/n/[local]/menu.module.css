@@ -1,0 +1,186 @@
+.aviso {
+  padding: 6px 20px;
+  background: var(--texto);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+}
+
+.encabezado {
+  padding: 40px max(20px, (100% - 960px) / 2) 28px;
+  background: var(--principal);
+  color: #fff;
+}
+
+.encabezado h1 {
+  font-size: clamp(38px, 9vw, 60px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.encabezado p {
+  margin-top: 10px;
+  font-size: 18px;
+}
+
+.categorias {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--principal);
+}
+
+.categorias ul {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px max(20px, (100% - 960px) / 2);
+  scrollbar-width: none;
+}
+
+.categorias a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--acento);
+  color: var(--texto);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.categorias a:focus-visible {
+  outline-color: #fff;
+  outline-offset: -5px;
+}
+
+.contenido {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 8px 20px 40px;
+}
+
+.categoria {
+  padding-top: 28px;
+  scroll-margin-top: 56px;
+}
+
+.categoria h2 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.categoria h2 + p {
+  color: var(--texto-suave);
+}
+
+.productos {
+  display: grid;
+  column-gap: 48px;
+}
+
+.producto {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.producto > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.producto h3 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.producto img {
+  flex: none;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.descripcion {
+  margin-top: 2px;
+  color: var(--texto-suave);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.precio {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.producto p.precio {
+  margin-top: 6px;
+}
+
+.opciones {
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.opciones div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.agotado img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.agotado .precio {
+  color: var(--texto-suave);
+}
+
+.etiqueta {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pie {
+  padding: 32px 20px 48px;
+  background: var(--principal);
+  color: #fff;
+}
+
+.pie > div {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.pie h2 {
+  margin-bottom: 8px;
+  font-size: 24px;
+}
+
+.pie dl {
+  max-width: 420px;
+  margin-top: 16px;
+}
+
+.pie dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+.pie dd {
+  font-weight: 700;
+  text-align: right;
+}
+
+@media (min-width: 800px) {
+  .productos {
+    grid-template-columns: 1fr 1fr;
+  }
+}
