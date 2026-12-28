@@ -31,7 +31,6 @@ export async function subirFoto(supabase: Supabase, local_id: string, archivo: F
 }
 
 export async function borrarFoto(supabase: Supabase, foto: string) {
-  // Las fotos de los locales de ejemplo están en `public`, no en Supabase.
   const ruta = foto.split("/storage/v1/object/public/fotos/")[1];
   if (!ruta) return;
   const { error } = await supabase.storage.from("fotos").remove([ruta]);

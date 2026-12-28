@@ -4,7 +4,9 @@ Menús digitales para locales de comida. Cada local tiene su propia ruta:
 
 - `/`: lista de locales
 - `/panel`: panel del administrador de cada local
-- `/n/horno-tomasa` y `/n/cafe-nublado`: menús de ejemplo, con datos inventados
+- `/n/<ruta>`: menú de un local, por ejemplo `/n/horno-tomasa`
+
+Todo lo que se ve en los menús sale de la base de datos en Supabase. En el código no hay datos de locales.
 
 ## Usarlo en tu computadora
 
