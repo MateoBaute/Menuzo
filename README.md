@@ -33,16 +33,18 @@ Los colores se cambian en la tabla `locales`: el principal es el fondo del encab
 
 En `/panel` entra el administrador de cada local con su email y contraseña, y maneja sus productos, categorías y datos. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Las fotos y los logos se guardan en Supabase Storage, en `fotos`.
 
-Para darle acceso a un local:
+### Dar acceso a un local
 
-1. En Supabase, entrá a Authentication > Users > Add user y creá el usuario con su email y contraseña. Marcá "Auto Confirm User".
-2. En SQL Editor, uní el usuario a su local:
+En el panel, entrá a "Accesos de los locales", escribí el email del local y mandale el enlace. Sirve una sola vez, vence en 1 hora y el local elige ahí su contraseña. Si se la olvida, se crea otro enlace desde el mismo lugar.
+
+Esa pantalla solo la ve quien maneja Menuzo. Para sumar a alguien, en SQL Editor:
 
 ```sql
-insert into administradores (usuario_id, local_id)
-select u.id, l.id from auth.users u, locales l
-where u.email = 'email@del-local.com' and l.ruta = 'mi-local';
+insert into duenos (usuario_id)
+select id from auth.users where email = 'tu@email.com';
 ```
+
+Los enlaces los crea la función `supabase/functions/accesos`, que corre en Supabase.
 
 ## Revisar antes de subir
 

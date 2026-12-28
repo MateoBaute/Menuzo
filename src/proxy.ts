@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
+const SIN_SESION = ["/panel/entrar", "/panel/clave"];
+
 /** Renueva la sesión del panel y manda a la pantalla de entrada a quien no entró. */
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request });
@@ -26,7 +28,7 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
 
-  if (!data && request.nextUrl.pathname !== "/panel/entrar") {
+  if (!data && !SIN_SESION.includes(request.nextUrl.pathname)) {
     const entrada = NextResponse.redirect(new URL("/panel/entrar", request.url));
     for (const galleta of respuesta.cookies.getAll()) entrada.cookies.set(galleta);
     return entrada;

@@ -20,7 +20,7 @@ export default async function Panel() {
   if (!sesion) redirect("/panel/entrar");
 
   // Los permisos de la base hacen que cada administrador reciba solo lo de su local.
-  const [local, categorias] = await Promise.all([
+  const [local, categorias, dueno] = await Promise.all([
     supabase.from("locales").select("nombre, ruta, activo").maybeSingle(),
     supabase
       .from("categorias")
@@ -28,6 +28,7 @@ export default async function Panel() {
       .order("orden")
       .order("orden", { referencedTable: "productos" })
       .overrideTypes<Seccion[], { merge: false }>(),
+    supabase.from("duenos").select("usuario_id").maybeSingle(),
   ]);
   if (local.error) throw local.error;
   if (categorias.error) throw categorias.error;
@@ -80,6 +81,12 @@ export default async function Panel() {
           <h1>Todavía no tenés un local</h1>
           <p>Tu usuario no está unido a ningún local. Comunicate con Menuzo para que lo sumen.</p>
         </>
+      )}
+      {/* Solo lo ve quien maneja Menuzo. */}
+      {dueno.data && (
+        <Link href="/panel/accesos" className={styles.alternativa}>
+          Accesos de los locales
+        </Link>
       )}
       <form action={salir} className={styles.salir}>
         <button className={styles.secundario}>Salir</button>

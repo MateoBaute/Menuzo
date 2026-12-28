@@ -289,3 +289,23 @@
 .horario button {
   justify-self: start;
 }
+
+.pagina > .ayuda {
+  margin-top: 24px;
+  font-size: 15px;
+}
+
+.enlaceNuevo {
+  margin-top: 20px;
+}
+
+.enlaceNuevo input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid #94807a;
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+}
