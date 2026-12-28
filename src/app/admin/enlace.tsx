@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import styles from "../panel.module.css";
+import styles from "../panel/panel.module.css";
 import { type Acceso, crearEnlace } from "./acciones";
 
 type Props = { local: { id: string; nombre: string; email: string | null } };

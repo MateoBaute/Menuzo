@@ -1,0 +1,166 @@
+"use client";
+
+import { startTransition, useActionState, useRef, useState } from "react";
+import { formatearFecha } from "@/fechas";
+import styles from "../panel/panel.module.css";
+import { cambiarEstado, crearLocal, type Estado, guardarPago } from "./acciones";
+
+/** "Café Ñandú" pasa a "cafe-nandu". */
+function armarRuta(nombre: string) {
+  return nombre
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export function AltaLocal() {
+  const [nombre, setNombre] = useState("");
+  // Mientras no se escriba a mano, la dirección se arma sola con el nombre.
+  const [ruta, setRuta] = useState<string | null>(null);
+  const [estado, enviar, enviando] = useActionState(async (anterior: Estado, datos: FormData) => {
+    const resultado = await crearLocal(anterior, datos);
+    if (resultado?.listo) {
+      setNombre("");
+      setRuta(null);
+    }
+    return resultado;
+  }, null);
+
+  return (
+    <form
+      className={styles.formulario}
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        const datos = new FormData(evento.currentTarget);
+        startTransition(() => enviar(datos));
+      }}
+    >
+      <label>
+        Nombre
+        <input
+          name="nombre"
+          value={nombre}
+          onChange={(evento) => setNombre(evento.target.value)}
+          maxLength={80}
+          required
+        />
+      </label>
+      <label>
+        Dirección del menú
+        <input
+          name="ruta"
+          value={ruta ?? armarRuta(nombre)}
+          onChange={(evento) => setRuta(evento.target.value)}
+          autoCapitalize="none"
+          maxLength={60}
+          required
+        />
+      </label>
+      <p className={styles.nota}>Se abre en /n/{(ruta ?? armarRuta(nombre)) || "mi-local"}</p>
+      <Aviso estado={estado} />
+      <button disabled={enviando}>{enviando ? "Guardando…" : "Dar de alta"}</button>
+    </form>
+  );
+}
+
+type PropsPago = { local_id: string; pagado_hasta: string | null; proximo: string };
+
+export function Pago({ local_id, pagado_hasta, proximo }: PropsPago) {
+  const formulario = useRef<HTMLFormElement>(null);
+  const [estado, enviar, enviando] = useActionState(guardarPago.bind(null, local_id), null);
+
+  return (
+    <form
+      ref={formulario}
+      className={styles.formulario}
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        const datos = new FormData(evento.currentTarget);
+        startTransition(() => enviar(datos));
+      }}
+    >
+      <label>
+        Pagado hasta
+        {/* La clave hace que el campo muestre la fecha nueva después de guardar. */}
+        <input key={pagado_hasta} name="pagado_hasta" type="date" defaultValue={pagado_hasta ?? ""} />
+      </label>
+      <Aviso estado={estado} />
+      <div className={styles.acciones}>
+        <button className={styles.secundario} disabled={enviando}>
+          Guardar fecha
+        </button>
+        <button
+          type="button"
+          className={styles.secundario}
+          disabled={enviando}
+          onClick={() => {
+            const datos = new FormData();
+            datos.set("pagado_hasta", proximo);
+            startTransition(() => enviar(datos));
+          }}
+        >
+          Marcar pagado hasta el {formatearFecha(proximo)}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function BajaLocal({ local_id, nombre }: { local_id: string; nombre: string }) {
+  const [confirmando, setConfirmando] = useState(false);
+  const [estado, enviar, enviando] = useActionState(cambiarEstado.bind(null, local_id, false), null);
+
+  if (!confirmando) {
+    return (
+      <button type="button" className={styles.peligro} onClick={() => setConfirmando(true)}>
+        Dar de baja
+      </button>
+    );
+  }
+  return (
+    <form action={enviar} className={styles.confirmar}>
+      <p>
+        ¿Dar de baja {nombre}? Se oculta su menú y no puede usar su panel. No se borra nada y lo podés
+        reactivar cuando quieras.
+      </p>
+      <Aviso estado={estado} />
+      <button className={styles.peligro} disabled={enviando}>
+        {enviando ? "Guardando…" : "Sí, dar de baja"}
+      </button>
+      <button
+        type="button"
+        className={styles.secundario}
+        disabled={enviando}
+        autoFocus
+        onClick={() => setConfirmando(false)}
+      >
+        No, dejarlo
+      </button>
+    </form>
+  );
+}
+
+export function ReactivarLocal({ local_id }: { local_id: string }) {
+  const [estado, enviar, enviando] = useActionState(cambiarEstado.bind(null, local_id, true), null);
+  return (
+    <form action={enviar} className={styles.confirmar}>
+      <Aviso estado={estado} />
+      <button className={styles.secundario} disabled={enviando}>
+        {enviando ? "Guardando…" : "Volver a dar de alta"}
+      </button>
+    </form>
+  );
+}
+
+function Aviso({ estado }: { estado: Estado }) {
+  if (estado?.error) {
+    return (
+      <p role="alert" className={styles.error}>
+        {estado.error}
+      </p>
+    );
+  }
+  return estado?.listo ? <p role="status">{estado.listo}</p> : null;
+}

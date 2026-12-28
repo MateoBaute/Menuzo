@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const SIN_SESION = ["/panel/entrar", "/panel/clave"];
 
-/** Renueva la sesión del panel y manda a la pantalla de entrada a quien no entró. */
+/** Renueva la sesión de los paneles y manda a la pantalla de entrada a quien no entró. */
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request });
 
@@ -36,4 +36,4 @@ export async function proxy(request: NextRequest) {
   return respuesta;
 }
 
-export const config = { matcher: "/panel/:path*" };
+export const config = { matcher: ["/panel/:path*", "/admin/:path*"] };

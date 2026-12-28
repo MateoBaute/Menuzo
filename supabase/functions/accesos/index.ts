@@ -1,4 +1,5 @@
-// Crea los enlaces de un solo uso con los que cada local elige su contraseña.
+// Lo que solo puede hacer quien maneja Menuzo: dar de alta y de baja locales, anotar pagos
+// y crear los enlaces con los que cada local elige su contraseña.
 // Corre en Supabase para que la clave secreta nunca pase por la app.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -12,9 +13,19 @@ const responder = (datos: unknown, status = 200) => Response.json(datos, { statu
 Deno.serve(async (pedido) => {
   try {
     if (!(await esDueno(pedido))) return responder({ error: "No autorizado." }, 403);
-    const { accion, local_id, email } = await pedido.json();
-    if (accion === "listar") return responder(await listar());
-    if (accion === "enlace") return await crearEnlace(String(local_id), limpiar(email));
+    const datos = await pedido.json();
+    switch (datos.accion) {
+      case "listar":
+        return responder(await listar());
+      case "crear":
+        return await crearLocal(texto(datos.nombre), texto(datos.ruta));
+      case "estado":
+        return await cambiarLocal(texto(datos.local_id), { activo: datos.activo === true });
+      case "pago":
+        return await guardarPago(texto(datos.local_id), texto(datos.pagado_hasta));
+      case "enlace":
+        return await crearEnlace(texto(datos.local_id), texto(datos.email).toLowerCase());
+    }
     return responder({ error: "Acción desconocida." }, 400);
   } catch (error) {
     console.error(error);
@@ -22,7 +33,7 @@ Deno.serve(async (pedido) => {
   }
 });
 
-const limpiar = (email: unknown) => String(email ?? "").trim().toLowerCase();
+const texto = (valor: unknown) => String(valor ?? "").trim();
 
 async function esDueno(pedido: Request) {
   const token = pedido.headers.get("Authorization")?.replace(/^Bearer /i, "");
@@ -48,16 +59,54 @@ async function buscarEmail(usuario_id: string) {
 async function listar() {
   const { data, error } = await supabase
     .from("locales")
-    .select("id, nombre, administradores(usuario_id)")
+    .select("id, ruta, nombre, activo, pagado_hasta, administradores(usuario_id)")
     .order("nombre");
   if (error) throw error;
   return Promise.all(
-    data.map(async ({ id, nombre, administradores }) => ({
-      id,
-      nombre,
+    data.map(async ({ administradores, ...local }) => ({
+      ...local,
       email: administradores[0] ? await buscarEmail(administradores[0].usuario_id) : null,
     })),
   );
+}
+
+async function crearLocal(nombre: string, ruta: string) {
+  if (!nombre) return responder({ error: "Escribí el nombre del local." }, 400);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(ruta)) {
+    return responder(
+      { error: "La dirección va en minúsculas, sin espacios ni tildes. Por ejemplo: mi-local." },
+      400,
+    );
+  }
+  const { error } = await supabase.from("locales").insert({ nombre, ruta });
+  // 23505: la ruta no se puede repetir.
+  if (error?.code === "23505") {
+    return responder({ error: "Esa dirección ya la usa otro local." }, 409);
+  }
+  if (error) throw error;
+  return responder({ ok: true });
+}
+
+async function cambiarLocal(
+  local_id: string,
+  cambios: { activo: boolean } | { pagado_hasta: string | null },
+) {
+  const { data, error } = await supabase
+    .from("locales")
+    .update(cambios)
+    .eq("id", local_id)
+    .select("id");
+  if (error) throw error;
+  if (data.length === 0) return responder({ error: "Ese local ya no existe." }, 404);
+  return responder({ ok: true });
+}
+
+/** Sin fecha, el local queda como que no pagó. */
+async function guardarPago(local_id: string, fecha: string) {
+  if (fecha && (!/^20\d\d-\d\d-\d\d$/.test(fecha) || Number.isNaN(Date.parse(fecha)))) {
+    return responder({ error: "Revisá la fecha." }, 400);
+  }
+  return await cambiarLocal(local_id, { pagado_hasta: fecha || null });
 }
 
 /** Si el local todavía no tiene usuario, lo crea sin contraseña y lo une al local. */
