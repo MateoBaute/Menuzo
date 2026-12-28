@@ -2,92 +2,104 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
-import { locales } from "@/locales";
-import type { Producto } from "@/locales/tipos";
+import { buscarCategorias, buscarLocal, type Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import styles from "./menu.module.css";
 
+// Cada menú se guarda armado. Los cambios del panel lo rehacen al momento, y lo que se
+// cambia directo en Supabase, como una pausa, se ve en alrededor de un minuto.
+export const revalidate = 60;
+
 export function generateStaticParams() {
-  return [...locales.keys()].map((local) => ({ local }));
+  return [];
 }
 
 export async function generateMetadata({ params }: PageProps<"/n/[local]">): Promise<Metadata> {
-  const local = locales.get((await params).local);
+  const local = await buscarLocal((await params).local);
   if (!local) return {};
-  return { title: `Menú de ${local.nombre}`, description: local.descripcion };
+  return { title: `Menú de ${local.nombre}`, description: local.descripcion || undefined };
 }
 
 export default async function Menu({ params }: PageProps<"/n/[local]">) {
-  const local = locales.get((await params).local);
+  const local = await buscarLocal((await params).local);
   if (!local) notFound();
+  const categorias = await buscarCategorias(local.id);
 
+  const tieneDatos = local.direccion || local.telefono || local.horarios.length > 0;
   const colores = {
-    "--principal": local.colores.principal,
-    "--acento": local.colores.acento,
+    "--principal": local.color_principal,
+    "--acento": local.color_acento,
   } as CSSProperties;
 
   return (
     <div style={colores}>
       {local.ejemplo && <p className={styles.aviso}>Local de ejemplo, con datos inventados</p>}
       <header className={styles.encabezado}>
+        {local.logo && <Image src={local.logo} alt="" width={88} height={88} />}
         <h1>{local.nombre}</h1>
-        <p>{local.descripcion}</p>
+        {local.descripcion && <p>{local.descripcion}</p>}
       </header>
-      <nav className={styles.categorias} aria-label="Categorías">
-        <ul>
-          {local.categorias.map((categoria) => (
-            <li key={categoria.id}>
-              <a href={`#${categoria.id}`}>{categoria.nombre}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {categorias.length > 0 && (
+        <nav className={styles.categorias} aria-label="Categorías">
+          <ul>
+            {categorias.map((categoria) => (
+              <li key={categoria.id}>
+                <a href={`#${categoria.id}`}>{categoria.nombre}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <main className={styles.contenido}>
-        {local.categorias.map((categoria) => (
+        {categorias.length === 0 && (
+          <p className={styles.vacio}>Este local todavía está armando su menú.</p>
+        )}
+        {categorias.map((categoria) => (
           <section key={categoria.id} id={categoria.id} className={styles.categoria}>
             <h2>{categoria.nombre}</h2>
             {categoria.descripcion && <p>{categoria.descripcion}</p>}
             <ul className={styles.productos}>
               {categoria.productos.map((producto) => (
-                <FichaProducto key={producto.nombre} producto={producto} />
+                <FichaProducto key={producto.id} producto={producto} />
               ))}
             </ul>
           </section>
         ))}
       </main>
-      <footer className={styles.pie}>
-        <div>
-          <h2>Dónde y cuándo</h2>
-          <p>{local.direccion}</p>
-          {local.telefono && <p>Teléfono: {local.telefono}</p>}
-          <dl>
-            {local.horarios.map(({ dias, horas }) => (
-              <div key={dias}>
-                <dt>{dias}</dt>
-                <dd>{horas}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </footer>
+      {tieneDatos && (
+        <footer className={styles.pie}>
+          <div>
+            <h2>Dónde y cuándo</h2>
+            {local.direccion && <p>{local.direccion}</p>}
+            {local.telefono && <p>Teléfono: {local.telefono}</p>}
+            <dl>
+              {local.horarios.map(({ dias, horas }, i) => (
+                <div key={i}>
+                  <dt>{dias}</dt>
+                  <dd>{horas}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
 
 function FichaProducto({ producto }: { producto: Producto }) {
-  const { nombre, descripcion, precio, foto, agotado } = producto;
+  const { nombre, descripcion, precio, opciones, foto, agotado } = producto;
   return (
     <li className={agotado ? `${styles.producto} ${styles.agotado}` : styles.producto}>
       <div>
         <h3>{nombre}</h3>
         {agotado && <p className={styles.etiqueta}>Agotado por hoy</p>}
         {descripcion && <p className={styles.descripcion}>{descripcion}</p>}
-        {typeof precio === "number" ? (
-          <p className={styles.precio}>{formatearPrecio(precio)}</p>
-        ) : (
+        {precio !== null && <p className={styles.precio}>{formatearPrecio(precio)}</p>}
+        {opciones && (
           <dl className={styles.opciones}>
-            {precio.map((opcion) => (
-              <div key={opcion.nombre}>
+            {opciones.map((opcion, i) => (
+              <div key={i}>
                 <dt>{opcion.nombre}</dt>
                 <dd className={styles.precio}>{formatearPrecio(opcion.precio)}</dd>
               </div>
@@ -95,7 +107,7 @@ function FichaProducto({ producto }: { producto: Producto }) {
           </dl>
         )}
       </div>
-      {foto && <Image src={foto} alt="" width={112} height={112} />}
+      <Image src={foto} alt="" width={112} height={112} />
     </li>
   );
 }

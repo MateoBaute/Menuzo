@@ -4,7 +4,9 @@ Menús digitales para locales de comida. Cada local tiene su propia ruta:
 
 - `/`: lista de locales
 - `/panel`: panel del administrador de cada local
-- `/n/horno-tomasa` y `/n/cafe-nublado`: menús de ejemplo, con datos inventados
+- `/n/<ruta>`: menú de un local, por ejemplo `/n/horno-tomasa`
+
+Todo lo que se ve en los menús sale de la base de datos en Supabase. En el código no hay datos de locales.
 
 ## Usarlo en tu computadora
 
@@ -19,15 +21,17 @@ Después abrí http://localhost:3000.
 
 ## Agregar un local
 
-1. Copiá `src/locales/horno-tomasa.ts` con el nombre del local nuevo y cambiá los datos. Quitá la línea `ejemplo: true` para que no aparezca el aviso.
-2. Si hay fotos, guardalas en `public/locales/<nombre-del-local>/`. Son opcionales, y quedan mejor cuadradas.
-3. Sumá el local en `src/locales/index.ts`. El texto entre comillas es su ruta: `"mi-local"` se abre en `/n/mi-local`.
+En Supabase, entrá a SQL Editor y creá el local. La ruta va en minúsculas, sin espacios ni tildes: `mi-local` se abre en `/n/mi-local`.
 
-Los campos disponibles están en `src/locales/tipos.ts`. Para ver los cambios publicados hay que subirlos al repositorio.
+```sql
+insert into locales (ruta, nombre) values ('mi-local', 'Mi Local');
+```
+
+Los colores se cambian en la tabla `locales`: el principal es el fondo del encabezado y conviene oscuro, y el de acento es el de los botones y conviene claro. Para pausar un menú, poné `activo` en `false`. Los cambios hechos en Supabase tardan alrededor de un minuto en verse.
 
 ## Panel de los locales
 
-En `/panel` entra el administrador de cada local con su email y contraseña. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Las fotos de los productos se guardan en Supabase Storage, en `fotos`. Los menús públicos todavía salen de `src/locales/`, así que lo que se cambia en el panel no se ve en ellos.
+En `/panel` entra el administrador de cada local con su email y contraseña, y maneja sus productos, categorías y datos. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Las fotos y los logos se guardan en Supabase Storage, en `fotos`.
 
 Para darle acceso a un local:
 
@@ -37,7 +41,7 @@ Para darle acceso a un local:
 ```sql
 insert into administradores (usuario_id, local_id)
 select u.id, l.id from auth.users u, locales l
-where u.email = 'email@del-local.com' and l.ruta = 'horno-tomasa';
+where u.email = 'email@del-local.com' and l.ruta = 'mi-local';
 ```
 
 ## Revisar antes de subir

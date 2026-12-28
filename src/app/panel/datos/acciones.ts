@@ -1,0 +1,61 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import type { Horario } from "@/menu";
+import { crearSupabase } from "@/supabase";
+import { borrarFoto, leerFoto, subirFoto } from "../fotos";
+import { refrescar } from "../refrescar";
+
+export type EstadoDatos = { error: string } | null;
+
+export async function guardarDatos(
+  _anterior: EstadoDatos,
+  datos: FormData,
+): Promise<EstadoDatos> {
+  const texto = (campo: string) => String(datos.get(campo) ?? "").trim();
+
+  const nombre = texto("nombre");
+  if (!nombre) return { error: "Escribí el nombre del local." };
+
+  const horas = datos.getAll("horas");
+  const horarios: Horario[] = datos.getAll("dias").map((dias, i) => ({
+    dias: String(dias).trim(),
+    horas: String(horas[i] ?? "").trim(),
+  }));
+  if (horarios.some((horario) => !horario.dias || !horario.horas)) {
+    return { error: "Completá los días y las horas de cada horario." };
+  }
+
+  const supabase = await crearSupabase();
+  // Los permisos de la base hacen que cada administrador reciba solo su local.
+  const { data: actual } = await supabase.from("locales").select("id, logo").maybeSingle();
+  if (!actual) return { error: "No pudimos encontrar tu local. Probá de nuevo." };
+
+  const archivo = leerFoto(datos);
+  let logo: string | null = datos.has("quitarLogo") ? null : actual.logo;
+  if (archivo) {
+    logo = await subirFoto(supabase, actual.id, archivo);
+    if (!logo) return { error: "No pudimos subir el logo. Probá de nuevo." };
+  }
+
+  const { error } = await supabase
+    .from("locales")
+    .update({
+      nombre,
+      descripcion: texto("descripcion"),
+      direccion: texto("direccion"),
+      telefono: texto("telefono") || null,
+      horarios,
+      logo,
+    })
+    .eq("id", actual.id);
+  if (error) {
+    console.error("No se pudieron guardar los datos del local:", error);
+    if (archivo && logo) await borrarFoto(supabase, logo);
+    return { error: "No pudimos guardar los cambios. Probá de nuevo." };
+  }
+  if (actual.logo && actual.logo !== logo) await borrarFoto(supabase, actual.logo);
+
+  refrescar();
+  redirect("/panel");
+}

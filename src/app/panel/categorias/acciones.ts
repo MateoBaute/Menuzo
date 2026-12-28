@@ -1,7 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { crearSupabase } from "@/supabase";
+import { refrescar } from "../refrescar";
 
 export type EstadoCategoria = { error?: string; guardada?: string } | null;
 
@@ -46,7 +46,7 @@ export async function agregarCategoria(
     console.error("No se pudo agregar la categoría:", error);
     return { error: "No pudimos agregar la categoría. Probá de nuevo." };
   }
-  revalidatePath("/panel", "layout");
+  refrescar();
   return { guardada: categoria.nombre };
 }
 
@@ -74,7 +74,7 @@ export async function editarCategoria(
     return { error: "No pudimos guardar los cambios. Probá de nuevo." };
   }
   if (data.length === 0) return { error: "Esta categoría ya no existe." };
-  revalidatePath("/panel", "layout");
+  refrescar();
   return { guardada: categoria.nombre };
 }
 
@@ -90,6 +90,6 @@ export async function borrarCategoria(
     console.error("No se pudo borrar la categoría:", error);
     return { error: "No pudimos borrar la categoría. Probá de nuevo." };
   }
-  revalidatePath("/panel", "layout");
+  refrescar();
   return null;
 }

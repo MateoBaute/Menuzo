@@ -1,0 +1,117 @@
+"use client";
+
+import Link from "next/link";
+import { startTransition, useActionState, useState } from "react";
+import type { Horario, Local } from "@/menu";
+import { CampoFoto } from "../foto";
+import styles from "../panel.module.css";
+import { guardarDatos } from "./acciones";
+
+type Props = {
+  local: Pick<
+    Local,
+    "nombre" | "descripcion" | "direccion" | "telefono" | "logo" | "horarios"
+  >;
+};
+
+type Fila = Partial<Horario> & { clave: number };
+
+export function FormularioDatos({ local }: Props) {
+  const [estado, enviar, enviando] = useActionState(guardarDatos, null);
+  const [logo, setLogo] = useState<Blob | null>(null);
+  const [filas, setFilas] = useState<Fila[]>(
+    local.horarios.map((horario, clave) => ({ clave, ...horario })),
+  );
+
+  return (
+    <form
+      className={styles.formulario}
+      onSubmit={(evento) => {
+        // Enviarlo así conserva lo escrito si hay algo para corregir.
+        evento.preventDefault();
+        const datos = new FormData(evento.currentTarget);
+        if (logo) datos.set("foto", logo, "logo.jpg");
+        startTransition(() => enviar(datos));
+      }}
+    >
+      <label>
+        Nombre
+        <input name="nombre" defaultValue={local.nombre} maxLength={80} required />
+      </label>
+      <label>
+        Descripción (opcional)
+        <textarea name="descripcion" defaultValue={local.descripcion} maxLength={200} rows={2} />
+      </label>
+      <CampoFoto
+        etiqueta={local.logo ? "Cambiar el logo (opcional)" : "Logo (opcional)"}
+        actual={local.logo ?? undefined}
+        alElegir={setLogo}
+      />
+      {local.logo && !logo && (
+        <label className={styles.quitar}>
+          <input type="checkbox" name="quitarLogo" />
+          Quitar el logo
+        </label>
+      )}
+      <label>
+        Dirección (opcional)
+        <input name="direccion" defaultValue={local.direccion} maxLength={150} />
+      </label>
+      <label>
+        Teléfono (opcional)
+        <input name="telefono" type="tel" defaultValue={local.telefono ?? ""} maxLength={40} />
+      </label>
+
+      <fieldset>
+        <legend>Horarios</legend>
+        {filas.map((fila, i) => (
+          <div key={fila.clave} className={styles.horario}>
+            <input
+              name="dias"
+              aria-label={`Días del horario ${i + 1}`}
+              placeholder="Lunes a viernes"
+              defaultValue={fila.dias}
+              maxLength={60}
+              required
+            />
+            <input
+              name="horas"
+              aria-label={`Horas del horario ${i + 1}`}
+              placeholder="8:00 a 20:00"
+              defaultValue={fila.horas}
+              maxLength={60}
+              required
+            />
+            <button
+              type="button"
+              className={styles.secundario}
+              aria-label={`Quitar el horario ${i + 1}`}
+              onClick={() => setFilas(filas.filter(({ clave }) => clave !== fila.clave))}
+            >
+              Quitar
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className={styles.secundario}
+          onClick={() =>
+            setFilas([...filas, { clave: Math.max(-1, ...filas.map((f) => f.clave)) + 1 }])
+          }
+        >
+          Agregar horario
+        </button>
+      </fieldset>
+
+      {estado && (
+        <p role="alert" className={styles.error}>
+          {estado.error}
+        </p>
+      )}
+      <button disabled={enviando}>{enviando ? "Guardando…" : "Guardar"}</button>
+      <Link href="/panel" className={styles.enlace}>
+        Cancelar
+      </Link>
+    </form>
+  );
+}
