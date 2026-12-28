@@ -3,6 +3,7 @@
 Menús digitales para locales de comida. Cada local tiene su propia ruta:
 
 - `/`: lista de locales
+- `/panel`: panel del administrador de cada local
 - `/n/horno-tomasa` y `/n/cafe-nublado`: menús de ejemplo, con datos inventados
 
 ## Usarlo en tu computadora
@@ -24,9 +25,20 @@ Después abrí http://localhost:3000.
 
 Los campos disponibles están en `src/locales/tipos.ts`. Para ver los cambios publicados hay que subirlos al repositorio.
 
-## Base de datos
+## Panel de los locales
 
-`supabase/migrations/` tiene las tablas y los permisos para el panel de los locales, pensados para Supabase. Todavía no están conectados: por ahora los menús salen de `src/locales/`.
+En `/panel` entra el administrador de cada local con su email y contraseña. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Los menús todavía salen de `src/locales/`.
+
+Para darle acceso a un local:
+
+1. En Supabase, entrá a Authentication > Users > Add user y creá el usuario con su email y contraseña. Marcá "Auto Confirm User".
+2. En SQL Editor, uní el usuario a su local:
+
+```sql
+insert into administradores (usuario_id, local_id)
+select u.id, l.id from auth.users u, locales l
+where u.email = 'email@del-local.com' and l.ruta = 'horno-tomasa';
+```
 
 ## Revisar antes de subir
 
