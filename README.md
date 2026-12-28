@@ -24,6 +24,10 @@ Después abrí http://localhost:3000.
 
 Los campos disponibles están en `src/locales/tipos.ts`. Para ver los cambios publicados hay que subirlos al repositorio.
 
+## Base de datos
+
+`supabase/migrations/` tiene las tablas y los permisos para el panel de los locales, pensados para Supabase. Todavía no están conectados: por ahora los menús salen de `src/locales/`.
+
 ## Revisar antes de subir
 
 ```bash
