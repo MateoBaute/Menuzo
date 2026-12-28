@@ -325,3 +325,15 @@
 .nota {
   color: var(--texto-suave);
 }
+
+.desplegable > .confirmar {
+  margin: 0 0 20px;
+}
+
+.cargado {
+  margin-top: 16px;
+}
+
+.cargado .confirmar {
+  margin-top: 16px;
+}

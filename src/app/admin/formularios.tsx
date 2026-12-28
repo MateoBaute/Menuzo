@@ -15,7 +15,9 @@ function armarRuta(nombre: string) {
     .replace(/^-|-$/g, "");
 }
 
-export function AltaLocal() {
+type LocalCargado = { id: string; ruta: string; nombre: string; activo: boolean };
+
+export function AltaLocal({ locales }: { locales: LocalCargado[] }) {
   const [nombre, setNombre] = useState("");
   // Mientras no se escriba a mano, la dirección se arma sola con el nombre.
   const [ruta, setRuta] = useState<string | null>(null);
@@ -28,40 +30,59 @@ export function AltaLocal() {
     return resultado;
   }, null);
 
+  const direccion = ruta ?? armarRuta(nombre);
+  const cargado = locales.find((local) => local.ruta === direccion);
+
   return (
-    <form
-      className={styles.formulario}
-      onSubmit={(evento) => {
-        evento.preventDefault();
-        const datos = new FormData(evento.currentTarget);
-        startTransition(() => enviar(datos));
-      }}
-    >
-      <label>
-        Nombre
-        <input
-          name="nombre"
-          value={nombre}
-          onChange={(evento) => setNombre(evento.target.value)}
-          maxLength={80}
-          required
-        />
-      </label>
-      <label>
-        Dirección del menú
-        <input
-          name="ruta"
-          value={ruta ?? armarRuta(nombre)}
-          onChange={(evento) => setRuta(evento.target.value)}
-          autoCapitalize="none"
-          maxLength={60}
-          required
-        />
-      </label>
-      <p className={styles.nota}>Se abre en /n/{(ruta ?? armarRuta(nombre)) || "mi-local"}</p>
-      <Aviso estado={estado} />
-      <button disabled={enviando}>{enviando ? "Guardando…" : "Dar de alta"}</button>
-    </form>
+    <>
+      <form
+        className={styles.formulario}
+        onSubmit={(evento) => {
+          evento.preventDefault();
+          const datos = new FormData(evento.currentTarget);
+          startTransition(() => enviar(datos));
+        }}
+      >
+        <label>
+          Nombre
+          <input
+            name="nombre"
+            value={nombre}
+            onChange={(evento) => setNombre(evento.target.value)}
+            maxLength={80}
+            required
+          />
+        </label>
+        <label>
+          Dirección del menú
+          <input
+            name="ruta"
+            value={direccion}
+            onChange={(evento) => setRuta(evento.target.value)}
+            autoCapitalize="none"
+            maxLength={60}
+            required
+          />
+        </label>
+        <p className={styles.nota}>Se abre en /n/{direccion || "mi-local"}</p>
+        {!cargado && <Aviso estado={estado} />}
+        {!cargado && (
+          <button disabled={enviando}>{enviando ? "Guardando…" : "Dar de alta"}</button>
+        )}
+      </form>
+      {cargado && (
+        <div role="status" className={styles.cargado}>
+          {cargado.activo ? (
+            <p>{cargado.nombre} ya está dado de alta con esa dirección. Lo ves en la lista de arriba.</p>
+          ) : (
+            <>
+              <p>{cargado.nombre} está dado de baja. Al volver a darlo de alta recupera todos sus datos.</p>
+              <ReactivarLocal local_id={cargado.id} />
+            </>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 

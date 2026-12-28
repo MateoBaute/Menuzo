@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { formatearFecha, hoy, sumarMes } from "@/fechas";
 import { crearSupabase } from "@/supabase";
 import { salir } from "../panel/acciones";
@@ -33,6 +34,8 @@ export default async function Admin() {
   if (error || !locales) throw error;
 
   const fechaDeHoy = hoy();
+  const activos = locales.filter((local) => local.activo);
+  const deBaja = locales.filter((local) => !local.activo);
 
   return (
     <main className={styles.pagina}>
@@ -41,24 +44,33 @@ export default async function Admin() {
 
       <section className={styles.categoria}>
         <h2>Locales</h2>
+        {activos.length === 0 && <p>No hay locales activos.</p>}
         <ul>
-          {locales.map((local) => (
-            <li key={local.id} className={styles.desplegable}>
-              <details>
-                <summary>
-                  <strong>{local.nombre}</strong>
-                  <EstadoLocal local={local} hoy={fechaDeHoy} />
-                </summary>
-                <DetalleLocal local={local} hoy={fechaDeHoy} />
-              </details>
-            </li>
+          {activos.map((local) => (
+            <FilaLocal key={local.id} local={local} hoy={fechaDeHoy} />
           ))}
         </ul>
       </section>
 
+      {deBaja.length > 0 && (
+        <section className={styles.categoria}>
+          <h2>Dados de baja</h2>
+          <p>Su menú no se ve y no pueden usar su panel. Sus datos siguen guardados.</p>
+          <ul>
+            {deBaja.map((local) => (
+              <FilaLocal key={local.id} local={local} hoy={fechaDeHoy}>
+                <ReactivarLocal local_id={local.id} />
+              </FilaLocal>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className={styles.categoria}>
-        <h2>Dar de alta un local</h2>
-        <AltaLocal />
+        <h2>Dar de alta un local nuevo</h2>
+        <AltaLocal
+          locales={locales.map(({ id, ruta, nombre, activo }) => ({ id, ruta, nombre, activo }))}
+        />
       </section>
 
       <form action={salir} className={styles.salir}>
@@ -68,8 +80,25 @@ export default async function Admin() {
   );
 }
 
-function EstadoLocal({ local, hoy }: { local: Local; hoy: string }) {
-  if (!local.activo) return <span className={styles.vencido}>Dado de baja</span>;
+type PropsFila = { local: Local; hoy: string; children?: ReactNode };
+
+/** Lo que va adentro queda a la vista aunque el local esté cerrado. */
+function FilaLocal({ local, hoy, children }: PropsFila) {
+  return (
+    <li className={styles.desplegable}>
+      <details>
+        <summary>
+          <strong>{local.nombre}</strong>
+          <EstadoPago local={local} hoy={hoy} />
+        </summary>
+        <DetalleLocal local={local} hoy={hoy} />
+      </details>
+      {children}
+    </li>
+  );
+}
+
+function EstadoPago({ local, hoy }: { local: Local; hoy: string }) {
   if (!local.pagado_hasta) return <span>Sin pagos anotados</span>;
   const fecha = formatearFecha(local.pagado_hasta);
   // El día de la fecha todavía está pago.
@@ -103,13 +132,10 @@ function DetalleLocal({ local, hoy }: { local: Local; hoy: string }) {
           : "Todavía no tiene usuario. Creale un enlace para que elija su contraseña."}
       </p>
       <CrearEnlace local={local} />
-      <h3>Estado</h3>
-      {activo ? (
-        <BajaLocal local_id={id} nombre={nombre} />
-      ) : (
+      {activo && (
         <>
-          <p>Está dado de baja: su menú no se ve y no puede usar su panel.</p>
-          <ReactivarLocal local_id={id} />
+          <h3>Estado</h3>
+          <BajaLocal local_id={id} nombre={nombre} />
         </>
       )}
     </>
