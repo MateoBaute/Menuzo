@@ -49,10 +49,22 @@ export default async function Panel() {
               ? "Estos son los productos de tu local."
               : "Tu menú está en pausa y tus clientes no lo ven. Comunicate con Menuzo para activarlo."}
           </p>
-          {categorias.data.length > 0 && (
-            <Link href="/panel/productos/nuevo" className={styles.agregar}>
-              Agregar producto
-            </Link>
+          {categorias.data.length > 0 ? (
+            <>
+              <Link href="/panel/productos/nuevo" className={styles.agregar}>
+                Agregar producto
+              </Link>
+              <Link href="/panel/categorias" className={styles.alternativa}>
+                Categorías
+              </Link>
+            </>
+          ) : (
+            <>
+              <p>Para cargar productos, primero creá una categoría.</p>
+              <Link href="/panel/categorias" className={styles.agregar}>
+                Crear una categoría
+              </Link>
+            </>
           )}
           {categorias.data.map((categoria) => (
             <section key={categoria.id} className={styles.categoria}>

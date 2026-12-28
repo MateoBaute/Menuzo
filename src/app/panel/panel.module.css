@@ -127,6 +127,7 @@
 }
 
 .secundario,
+.alternativa,
 .peligro {
   display: inline-block;
   padding: 9px 14px;
@@ -206,4 +207,49 @@
 
 .salir {
   margin-top: 36px;
+}
+
+.alternativa {
+  display: block;
+  margin-top: 10px;
+  padding: 12px 20px;
+  font-size: 16px;
+  text-align: center;
+}
+
+.volver {
+  display: inline-block;
+  margin-bottom: 16px;
+  text-decoration: underline;
+}
+
+.desplegable {
+  border-bottom: 1px solid var(--linea);
+}
+
+.desplegable summary {
+  padding: 16px 0;
+  cursor: pointer;
+}
+
+.desplegable summary span {
+  margin-left: 10px;
+  color: var(--texto-suave);
+}
+
+.desplegable .formulario {
+  margin-top: 8px;
+}
+
+.desplegable .peligro {
+  margin-top: 16px;
+}
+
+.desplegable details[open] {
+  padding-bottom: 24px;
+}
+
+.desplegable details > p {
+  margin-top: 16px;
+  color: var(--texto-suave);
 }
