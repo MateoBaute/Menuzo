@@ -7,13 +7,9 @@ import { formatearPrecio } from "@/precio";
 import { AlDia } from "./al-dia";
 import styles from "./menu.module.css";
 
-// Cada menú se guarda armado. Los cambios del panel lo rehacen al momento, y lo que se
-// cambia directo en Supabase, como una pausa, se ve en alrededor de un minuto.
-export const revalidate = 60;
-
-export function generateStaticParams() {
-  return [];
-}
+// Se arma en cada visita. Si se guardara armado, Vercel daría una vez más la copia vieja
+// después de cada cambio y el navegador se quedaría con ella.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/n/[local]">): Promise<Metadata> {
   const local = await buscarLocal((await params).local);

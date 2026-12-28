@@ -38,7 +38,7 @@ select id from auth.users where email = 'tu@email.com';
 
 Lo que se hace desde este panel pasa por la función `supabase/functions/accesos`, que corre en Supabase.
 
-Los colores se cambian en la tabla `locales`: el principal es el fondo del encabezado y conviene oscuro, y el de acento es el de los botones y conviene claro. Los cambios hechos directo en Supabase tardan alrededor de un minuto en verse.
+Los colores se cambian en la tabla `locales`: el principal es el fondo del encabezado y conviene oscuro, y el de acento es el de los botones y conviene claro. Los cambios se ven la próxima vez que se abre el menú.
 
 ## Panel de los locales
 
