@@ -27,7 +27,7 @@ En Supabase, entrá a SQL Editor y creá el local. La ruta va en minúsculas, si
 insert into locales (ruta, nombre) values ('mi-local', 'Mi Local');
 ```
 
-Los colores se cambian en la tabla `locales`: el principal es el fondo del encabezado y conviene oscuro, y el de acento es el de los botones y conviene claro. Para pausar un menú, poné `activo` en `false`. Los cambios hechos en Supabase tardan alrededor de un minuto en verse.
+Los colores se cambian en la tabla `locales`: el principal es el fondo del encabezado y conviene oscuro, y el de acento es el de los botones y conviene claro. Para pausar un menú, poné `activo` en `false`. Los cambios se ven la próxima vez que se abre el menú.
 
 ## Panel de los locales
 
