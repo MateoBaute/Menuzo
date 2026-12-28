@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { crearSupabase } from "@/supabase";
+import styles from "../../panel.module.css";
+import { agregarProducto } from "../acciones";
+import { FormularioProducto } from "../formulario";
+
+export const metadata: Metadata = { title: "Agregar producto | Menuzo" };
+
+export default async function NuevoProducto() {
+  const supabase = await crearSupabase();
+  const { data: sesion } = await supabase.auth.getClaims();
+  if (!sesion) redirect("/panel/entrar");
+
+  const { data: categorias, error } = await supabase
+    .from("categorias")
+    .select("id, nombre")
+    .order("orden");
+  if (error) throw error;
+  if (categorias.length === 0) redirect("/panel");
+
+  return (
+    <main className={styles.pagina}>
+      <h1>Agregar producto</h1>
+      <FormularioProducto accion={agregarProducto} categorias={categorias} />
+    </main>
+  );
+}

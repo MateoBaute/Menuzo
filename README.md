@@ -27,7 +27,7 @@ Los campos disponibles están en `src/locales/tipos.ts`. Para ver los cambios pu
 
 ## Panel de los locales
 
-En `/panel` entra el administrador de cada local con su email y contraseña. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Los menús todavía salen de `src/locales/`.
+En `/panel` entra el administrador de cada local con su email y contraseña. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Las fotos de los productos se guardan en Supabase Storage, en `fotos`. Los menús públicos todavía salen de `src/locales/`, así que lo que se cambia en el panel no se ve en ellos.
 
 Para darle acceso a un local:
 
