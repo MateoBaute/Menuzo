@@ -317,3 +317,51 @@
 .horario button {
   justify-self: start;
 }
+
+.pagina > .ayuda {
+  margin-top: 24px;
+  font-size: 15px;
+}
+
+.enlaceNuevo {
+  margin-top: 20px;
+}
+
+.enlaceNuevo input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid #94807a;
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+}
+
+.desplegable h3 {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--linea);
+  font-size: 18px;
+}
+
+.desplegable summary .vencido {
+  color: #a81f12;
+  font-weight: 600;
+}
+
+.nota {
+  color: var(--texto-suave);
+}
+
+.desplegable > .confirmar {
+  margin: 0 0 20px;
+}
+
+.cargado {
+  margin-top: 16px;
+}
+
+.cargado .confirmar {
+  margin-top: 16px;
+}

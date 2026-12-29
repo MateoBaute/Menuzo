@@ -22,30 +22,31 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
   if (!sesion) redirect("/panel/entrar");
 
   // Los permisos de la base hacen que cada administrador reciba solo lo de su local.
-  const [local, categorias] = await Promise.all([
-    supabase.from("locales").select("nombre, ruta, activo").maybeSingle(),
+  const [local, categorias, administrador, dueno] = await Promise.all([
+    supabase.from("locales").select("nombre, ruta").maybeSingle(),
     supabase
       .from("categorias")
       .select("id, nombre, productos(id, nombre, precio, opciones, foto, agotado)")
       .order("orden")
       .order("orden", { referencedTable: "productos" })
       .overrideTypes<Seccion[], { merge: false }>(),
+    supabase.from("administradores").select("local_id").maybeSingle(),
+    supabase.from("duenos").select("usuario_id").maybeSingle(),
   ]);
+  // Quien maneja Menuzo tiene su propio panel.
+  if (dueno.data) redirect("/admin");
   if (local.error) throw local.error;
   if (categorias.error) throw categorias.error;
+  if (administrador.error) throw administrador.error;
 
   return (
     <main className={styles.pagina}>
       {local.data ? (
         <>
           <h1>{local.data.nombre}</h1>
-          <p>
-            {local.data.activo
-              ? "Estos son los productos de tu local."
-              : "Tu menú está en pausa y tus clientes no lo ven. Comunicate con Menuzo para activarlo."}
-          </p>
+          <p>Estos son los productos de tu local.</p>
           <nav className={styles.enlaces} aria-label="Tu local">
-            {local.data.activo && <Link href={`/n/${local.data.ruta}`}>Ver mi menú</Link>}
+            <Link href={`/n/${local.data.ruta}`}>Ver mi menú</Link>
             <Link href="/panel/datos">Datos del local</Link>
           </nav>
           {categorias.data.length > 0 ? (
@@ -80,6 +81,15 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
               </details>
             ))}
           </div>
+        </>
+      ) : administrador.data ? (
+        // La base no devuelve el local cuando está dado de baja.
+        <>
+          <h1>Tu local está dado de baja</h1>
+          <p>
+            Tus clientes no ven el menú, pero tus datos siguen guardados. Comunicate con Menuzo para
+            volver a activarlo.
+          </p>
         </>
       ) : (
         <>

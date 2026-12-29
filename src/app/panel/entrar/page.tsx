@@ -16,6 +16,9 @@ export default async function Entrar() {
       <h1>Entrar al panel</h1>
       <p>Usá el email y la contraseña de tu local.</p>
       <Formulario />
+      <p className={styles.ayuda}>
+        ¿Olvidaste tu contraseña? Pedile a Menuzo un enlace para elegir una nueva.
+      </p>
     </main>
   );
 }
