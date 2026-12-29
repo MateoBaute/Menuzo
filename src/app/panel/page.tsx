@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import { crearSupabase } from "@/supabase";
+import { numeroWhatsApp } from "@/whatsapp";
 import { salir } from "./acciones";
 import styles from "./panel.module.css";
 import { cambiarAgotado } from "./productos/acciones";
@@ -23,7 +24,7 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
 
   // Los permisos de la base hacen que cada administrador reciba solo lo de su local.
   const [local, categorias, administrador, dueno] = await Promise.all([
-    supabase.from("locales").select("nombre, ruta").maybeSingle(),
+    supabase.from("locales").select("nombre, ruta, telefono").maybeSingle(),
     supabase
       .from("categorias")
       .select("id, nombre, productos(id, nombre, precio, opciones, foto, agotado)")
@@ -49,6 +50,12 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
             <Link href={`/n/${local.data.ruta}`}>Ver mi menú</Link>
             <Link href="/panel/datos">Datos del local</Link>
           </nav>
+          {!numeroWhatsApp(local.data.telefono) && (
+            <p>
+              Tu menú todavía no recibe pedidos. Cargá tu celular con WhatsApp, por ejemplo 099 123
+              456, en <Link href="/panel/datos">Datos del local</Link>.
+            </p>
+          )}
           {categorias.data.length > 0 ? (
             <>
               <Link href="/panel/productos/nuevo" className={styles.agregar}>

@@ -14,6 +14,11 @@
   color: var(--texto-suave);
 }
 
+.pagina > p a {
+  color: var(--texto);
+  text-decoration: underline;
+}
+
 .formulario {
   display: grid;
   gap: 18px;
@@ -352,6 +357,7 @@
 
 .nota {
   color: var(--texto-suave);
+  font-weight: 400;
 }
 
 .desplegable > .confirmar {

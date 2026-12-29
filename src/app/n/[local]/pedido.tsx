@@ -1,0 +1,223 @@
+"use client";
+
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import type { Producto } from "@/menu";
+import { formatearPrecio } from "@/precio";
+import { enlaceWhatsApp } from "@/whatsapp";
+import styles from "./pedido.module.css";
+
+const CANTIDAD_MAXIMA = 99;
+
+/** Lo que eligió el cliente. El precio no se guarda: siempre sale del menú actual. */
+type Linea = { producto: string; opcion: string | null; nombre: string; cantidad: number };
+type Elegido = Omit<Linea, "cantidad">;
+
+type Contexto = {
+  cantidadDe: (elegido: Elegido) => number;
+  cambiar: (elegido: Elegido, cantidad: number) => void;
+};
+
+const ContextoPedido = createContext<Contexto | null>(null);
+
+const esLaMisma = (a: Elegido, b: Elegido) => a.producto === b.producto && a.opcion === b.opcion;
+
+type Props = {
+  local: { id: string; nombre: string };
+  /** Sin número, WhatsApp pregunta a quién mandarlo. Se usa en los locales de ejemplo. */
+  numero: string | null;
+  productos: Pick<Producto, "id" | "nombre" | "precio" | "opciones" | "agotado">[];
+  children: ReactNode;
+};
+
+/** El carrito del menú: guarda lo elegido y lo manda al WhatsApp del local. */
+export function Pedido({ local, numero, productos, children }: Props) {
+  const [lineas, setLineas] = useState<Linea[]>([]);
+  const [aclaracion, setAclaracion] = useState("");
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const clave = `pedido-${local.id}`;
+
+  // El pedido sobrevive a recargar la página y se olvida al cerrar la pestaña.
+  useEffect(() => {
+    try {
+      setLineas(JSON.parse(sessionStorage.getItem(clave) ?? "[]"));
+    } catch {
+      // Sin acceso al almacenamiento, el pedido dura lo que dure la página abierta.
+    }
+  }, [clave]);
+
+  function guardar(nuevas: Linea[]) {
+    setLineas(nuevas);
+    try {
+      sessionStorage.setItem(clave, JSON.stringify(nuevas));
+    } catch {
+      // Igual que al leer.
+    }
+    if (nuevas.length === 0) dialogo.current?.close();
+  }
+
+  function cambiar(elegido: Elegido, cantidad: number) {
+    const existe = lineas.some((linea) => esLaMisma(linea, elegido));
+    const nuevas = existe
+      ? lineas.map((linea) => (esLaMisma(linea, elegido) ? { ...linea, cantidad } : linea))
+      : [...lineas, { ...elegido, cantidad }];
+    guardar(nuevas.filter((linea) => linea.cantidad > 0));
+  }
+
+  const cantidadDe = (elegido: Elegido) =>
+    lineas.find((linea) => esLaMisma(linea, elegido))?.cantidad ?? 0;
+
+  /** Precio actual, o null si el producto se agotó o ya no está en el menú. */
+  function precioDe({ producto: id, opcion }: Elegido) {
+    const producto = productos.find((candidato) => candidato.id === id);
+    if (!producto || producto.agotado) return null;
+    if (opcion === null) return producto.precio;
+    return producto.opciones?.find(({ nombre }) => nombre === opcion)?.precio ?? null;
+  }
+
+  const conPrecio = lineas.map((linea) => ({ ...linea, precio: precioDe(linea) }));
+  const disponibles = conPrecio.flatMap(({ precio, ...linea }) =>
+    precio === null ? [] : [{ ...linea, subtotal: precio * linea.cantidad }],
+  );
+  const total = disponibles.reduce((suma, { subtotal }) => suma + subtotal, 0);
+  const unidades = disponibles.reduce((suma, { cantidad }) => suma + cantidad, 0);
+
+  const mensaje = [
+    `Hola ${local.nombre}, quiero hacer este pedido:`,
+    disponibles
+      .map(
+        (linea) => `${linea.cantidad} x ${titulo(linea)}: ${formatearPrecio(linea.subtotal)}`,
+      )
+      .join("\n"),
+    `Total: ${formatearPrecio(total)}`,
+    ...(aclaracion.trim() ? [`Aclaración: ${aclaracion.trim()}`] : []),
+  ].join("\n\n");
+
+  return (
+    <ContextoPedido value={{ cantidadDe, cambiar }}>
+      {children}
+      {lineas.length > 0 && (
+        <div className={styles.barra}>
+          <button type="button" onClick={() => dialogo.current?.showModal()}>
+            <span>Ver pedido ({unidades})</span>
+            <span>{formatearPrecio(total)}</span>
+          </button>
+        </div>
+      )}
+      <dialog
+        ref={dialogo}
+        className={styles.dialogo}
+        aria-labelledby="titulo-pedido"
+        // Tocar afuera lo cierra: ahí el toque cae en el propio dialog y no en su contenido.
+        onClick={(evento) => {
+          if (evento.target === evento.currentTarget) evento.currentTarget.close();
+        }}
+      >
+        <div className={styles.contenido}>
+          <div className={styles.titulo}>
+            <h2 id="titulo-pedido">Tu pedido</h2>
+            <button type="button" onClick={() => dialogo.current?.close()}>
+              Seguir eligiendo
+            </button>
+          </div>
+          <ul>
+            {conPrecio.map(({ precio, ...linea }) => (
+              <li key={`${linea.producto} ${linea.opcion}`}>
+                <div>
+                  <h3>{titulo(linea)}</h3>
+                  <p>
+                    {precio === null
+                      ? "Ya no está disponible"
+                      : formatearPrecio(precio * linea.cantidad)}
+                  </p>
+                </div>
+                {precio === null ? (
+                  <button
+                    type="button"
+                    className={styles.quitar}
+                    aria-label={`Quitar ${titulo(linea)}`}
+                    onClick={() => cambiar(linea, 0)}
+                  >
+                    Quitar
+                  </button>
+                ) : (
+                  <Cantidad {...linea} />
+                )}
+              </li>
+            ))}
+          </ul>
+          <label>
+            Aclaraciones (opcional)
+            <textarea
+              value={aclaracion}
+              onChange={(evento) => setAclaracion(evento.target.value)}
+              placeholder="Por ejemplo: sin cebolla"
+              maxLength={300}
+              rows={2}
+            />
+          </label>
+          <p className={styles.total}>
+            <span>Total</span>
+            <span>{formatearPrecio(total)}</span>
+          </p>
+          {disponibles.length > 0 && (
+            <>
+              <a
+                className={styles.enviar}
+                href={enlaceWhatsApp(numero, mensaje)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Finalizar y enviar pedido
+              </a>
+              <p className={styles.ayuda}>
+                {numero
+                  ? "Se abre WhatsApp con el pedido escrito. Falta que toques enviar."
+                  : "Este local es un ejemplo: WhatsApp te va a preguntar a quién mandarle el pedido."}
+              </p>
+            </>
+          )}
+          <button type="button" className={styles.vaciar} onClick={() => guardar([])}>
+            Vaciar pedido
+          </button>
+        </div>
+      </dialog>
+    </ContextoPedido>
+  );
+}
+
+const titulo = ({ nombre, opcion }: Elegido) => (opcion ? `${nombre} (${opcion})` : nombre);
+
+/** Botón para sumar un producto. Con algo elegido, también deja restar. */
+export function Cantidad({ producto, opcion, nombre }: Elegido) {
+  const pedido = useContext(ContextoPedido);
+  // El local no recibe pedidos.
+  if (!pedido) return null;
+
+  const elegido = { producto, opcion, nombre };
+  const cantidad = pedido.cantidadDe(elegido);
+  return (
+    <div className={styles.cantidad}>
+      {cantidad > 0 && (
+        <>
+          <button
+            type="button"
+            aria-label={`Quitar uno de ${titulo(elegido)}`}
+            onClick={() => pedido.cambiar(elegido, cantidad - 1)}
+          >
+            −
+          </button>
+          <span aria-live="polite">{cantidad}</span>
+        </>
+      )}
+      <button
+        key="sumar"
+        type="button"
+        aria-label={`Agregar ${titulo(elegido)}`}
+        disabled={cantidad >= CANTIDAD_MAXIMA}
+        onClick={() => pedido.cambiar(elegido, cantidad + 1)}
+      >
+        {cantidad > 0 ? "+" : "Agregar"}
+      </button>
+    </div>
+  );
+}
