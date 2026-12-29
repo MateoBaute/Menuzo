@@ -1,11 +1,12 @@
 "use server";
 
 import { FunctionsHttpError } from "@supabase/supabase-js";
+import { calcularVencimiento } from "@/enlaces";
 import { crearSupabase } from "@/supabase";
 import { refrescar } from "../panel/refrescar";
 
 export type Acceso = { email: string; tipo: "invite" | "recovery"; token: string };
-export type EstadoAcceso = { error: string } | { acceso: Acceso } | null;
+export type EstadoAcceso = { error: string } | { acceso: Acceso; vence: number } | null;
 export type Estado = { error?: string; listo?: string } | null;
 
 /** La función de Supabase revisa que quien pide sea dueño de Menuzo. */
@@ -58,5 +59,5 @@ export async function crearEnlace(
   datos: FormData,
 ): Promise<EstadoAcceso> {
   const respuesta = await pedir<Acceso>({ accion: "enlace", local_id, email: datos.get("email") });
-  return "error" in respuesta ? respuesta : { acceso: respuesta.datos };
+  return "error" in respuesta ? respuesta : { acceso: respuesta.datos, vence: calcularVencimiento() };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { HORAS_ENLACE } from "@/enlaces";
 import styles from "../panel/panel.module.css";
 import { type Acceso, crearEnlace } from "./acciones";
 
@@ -8,7 +9,7 @@ type Props = { local: { id: string; nombre: string; email: string | null } };
 
 export function CrearEnlace({ local }: Props) {
   const [estado, enviar, enviando] = useActionState(crearEnlace.bind(null, local.id), null);
-  const acceso = estado && "acceso" in estado ? estado.acceso : null;
+  const creado = estado && "acceso" in estado ? estado : null;
 
   return (
     <>
@@ -21,7 +22,7 @@ export function CrearEnlace({ local }: Props) {
           startTransition(() => enviar(datos));
         }}
       >
-        {!local.email && !acceso && (
+        {!local.email && !creado && (
           <label>
             Email del local
             <input name="email" type="email" autoComplete="off" required />
@@ -33,24 +34,30 @@ export function CrearEnlace({ local }: Props) {
           </p>
         )}
         <button disabled={enviando}>
-          {enviando ? "Creando…" : acceso ? "Crear otro enlace" : "Crear enlace"}
+          {enviando ? "Creando…" : creado ? "Crear otro enlace" : "Crear enlace"}
         </button>
       </form>
-      {acceso && <Enlace acceso={acceso} nombre={local.nombre} />}
+      {creado && <Enlace acceso={creado.acceso} vence={creado.vence} nombre={local.nombre} />}
     </>
   );
 }
 
-function Enlace({ acceso, nombre }: { acceso: Acceso; nombre: string }) {
+type PropsEnlace = { acceso: Acceso; vence: number; nombre: string };
+
+function Enlace({ acceso, vence, nombre }: PropsEnlace) {
   const [copiado, setCopiado] = useState(false);
-  const parametros = new URLSearchParams({ tipo: acceso.tipo, token: acceso.token });
+  const parametros = new URLSearchParams({
+    tipo: acceso.tipo,
+    token: acceso.token,
+    vence: String(vence),
+  });
   // Solo se muestra después de tocar el botón, así que siempre corre en el navegador.
   const enlace = `${window.location.origin}/panel/clave?${parametros}`;
-  const mensaje = `Hola, este es el enlace para elegir la contraseña del panel de ${nombre}: ${enlace}\n\nSirve una sola vez y vence en 1 hora. Tu usuario es ${acceso.email}.`;
+  const mensaje = `Hola, este es el enlace para elegir la contraseña del panel de ${nombre}: ${enlace}\n\nSirve una sola vez y vence en ${HORAS_ENLACE} horas. Tu usuario es ${acceso.email}.`;
 
   return (
     <div className={styles.enlaceNuevo} role="status">
-      <p>Enlace para {acceso.email}. Sirve una sola vez y vence en 1 hora.</p>
+      <p>Enlace para {acceso.email}. Sirve una sola vez y vence en {HORAS_ENLACE} horas.</p>
       <input readOnly value={enlace} aria-label="Enlace" onFocus={(e) => e.target.select()} />
       <div className={styles.acciones}>
         <a
