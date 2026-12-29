@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import { buscarDireccion } from "@/direccion";
 import styles from "./pedido.module.css";
 
@@ -9,17 +9,23 @@ const PRECISION_MINIMA_METROS = 100;
 
 const AVISOS = {
   buscando: "Buscando tu dirección…",
-  encontrada: "Revisá el número de la casa: la ubicación puede marcar el de al lado.",
+  encontrada: "Revisá la dirección para evitar errores. El número puede ser el de al lado.",
   permiso: "No tenemos permiso para ver tu ubicación. Escribí la dirección.",
   imprecisa: "Tu ubicación no llegó con suficiente precisión. Escribí la dirección.",
   lejos: "No encontramos una calle con número cerca tuyo. Escribí la dirección.",
   error: "No pudimos encontrar tu dirección. Escribila o probá de nuevo.",
 };
 
-type Props = { valor: string; alCambiar: (direccion: string) => void };
+type Props = {
+  valor: string;
+  alCambiar: (direccion: string) => void;
+  /** Se intentó enviar el pedido sin dirección. */
+  falta: boolean;
+  campo: RefObject<HTMLInputElement | null>;
+};
 
 /** Dirección para el envío: se escribe, o se completa con la ubicación y se corrige. */
-export function CampoDireccion({ valor, alCambiar }: Props) {
+export function CampoDireccion({ valor, alCambiar, falta, campo }: Props) {
   const [aviso, setAviso] = useState<keyof typeof AVISOS | null>(null);
   // Si mientras se busca el cliente escribe, vale lo que escribió.
   const busqueda = useRef(0);
@@ -56,8 +62,11 @@ export function CampoDireccion({ valor, alCambiar }: Props) {
   return (
     <div>
       <label>
-        Dirección para el envío (opcional)
+        Dirección
         <input
+          ref={campo}
+          aria-invalid={falta}
+          aria-describedby={falta ? "falta-direccion" : undefined}
           value={valor}
           onChange={(evento) => {
             busqueda.current++;
@@ -69,6 +78,11 @@ export function CampoDireccion({ valor, alCambiar }: Props) {
           maxLength={150}
         />
       </label>
+      {falta && (
+        <p id="falta-direccion" role="alert" className={styles.error}>
+          Escribí la dirección para el delivery.
+        </p>
+      )}
       <button
         type="button"
         className={styles.ubicacion}

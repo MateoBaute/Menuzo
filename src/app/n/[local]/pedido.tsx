@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { createContext, type MouseEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import type { Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import { enlaceWhatsApp } from "@/whatsapp";
@@ -12,6 +12,8 @@ const CANTIDAD_MAXIMA = 99;
 /** Lo que eligió el cliente. El precio no se guarda: siempre sale del menú actual. */
 type Linea = { producto: string; opcion: string | null; nombre: string; cantidad: number };
 type Elegido = Omit<Linea, "cantidad">;
+
+type Entrega = "retiro" | "delivery";
 
 type Contexto = {
   cantidadDe: (elegido: Elegido) => number;
@@ -35,6 +37,10 @@ export function Pedido({ local, numero, productos, children }: Props) {
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [aclaracion, setAclaracion] = useState("");
   const [direccion, setDireccion] = useState("");
+  const [entrega, setEntrega] = useState<Entrega | null>(null);
+  const [falta, setFalta] = useState<"entrega" | "direccion" | null>(null);
+  const campoEntrega = useRef<HTMLInputElement>(null);
+  const campoDireccion = useRef<HTMLInputElement>(null);
   const dialogo = useRef<HTMLDialogElement>(null);
   const clave = `pedido-${local.id}`;
 
@@ -91,9 +97,24 @@ export function Pedido({ local, numero, productos, children }: Props) {
       )
       .join("\n"),
     `Total: ${formatearPrecio(total)}`,
-    ...(direccion.trim() ? [`Dirección: ${direccion.trim()}`] : []),
     ...(aclaracion.trim() ? [`Aclaración: ${aclaracion.trim()}`] : []),
+    entrega === "delivery"
+      ? `Es para delivery a: ${direccion.trim()}\n¿El envío tiene costo extra?`
+      : "Paso a retirarlo por el local.",
   ].join("\n\n");
+
+  /** Frena el envío si falta un dato y lleva al cliente a completarlo. */
+  function revisar(evento: MouseEvent) {
+    const dato = !entrega
+      ? "entrega"
+      : entrega === "delivery" && !direccion.trim()
+        ? "direccion"
+        : null;
+    setFalta(dato);
+    if (!dato) return;
+    evento.preventDefault();
+    (dato === "entrega" ? campoEntrega : campoDireccion).current?.focus();
+  }
 
   return (
     <ContextoPedido value={{ cantidadDe, cambiar }}>
@@ -148,7 +169,43 @@ export function Pedido({ local, numero, productos, children }: Props) {
               </li>
             ))}
           </ul>
-          <CampoDireccion valor={direccion} alCambiar={setDireccion} />
+          <fieldset
+            className={styles.entrega}
+            aria-describedby={falta === "entrega" ? "falta-entrega" : undefined}
+          >
+            <legend>¿Cómo lo querés?</legend>
+            {(["retiro", "delivery"] as const).map((opcion, i) => (
+              <label key={opcion}>
+                <input
+                  ref={i === 0 ? campoEntrega : undefined}
+                  type="radio"
+                  name="entrega"
+                  checked={entrega === opcion}
+                  onChange={() => {
+                    setEntrega(opcion);
+                    setFalta(null);
+                  }}
+                />
+                {opcion === "retiro" ? "Paso a retirar" : "Delivery"}
+              </label>
+            ))}
+          </fieldset>
+          {falta === "entrega" && (
+            <p id="falta-entrega" role="alert" className={styles.error}>
+              Elegí si pasás a retirar o si es delivery.
+            </p>
+          )}
+          {entrega === "delivery" && (
+            <CampoDireccion
+              valor={direccion}
+              alCambiar={(nueva) => {
+                setDireccion(nueva);
+                setFalta(null);
+              }}
+              falta={falta === "direccion"}
+              campo={campoDireccion}
+            />
+          )}
           <label>
             Aclaraciones (opcional)
             <textarea
@@ -163,6 +220,11 @@ export function Pedido({ local, numero, productos, children }: Props) {
             <span>Total</span>
             <span>{formatearPrecio(total)}</span>
           </p>
+          {entrega === "delivery" && (
+            <p className={styles.envio}>
+              No incluye el envío. En el mensaje le preguntamos al local si tiene costo extra.
+            </p>
+          )}
           {disponibles.length > 0 && (
             <>
               <a
@@ -170,6 +232,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
                 href={enlaceWhatsApp(numero, mensaje)}
                 target="_blank"
                 rel="noreferrer"
+                onClick={revisar}
               >
                 Finalizar y enviar pedido
               </a>
