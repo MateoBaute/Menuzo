@@ -4,6 +4,7 @@ import { createContext, type ReactNode, useContext, useEffect, useRef, useState 
 import type { Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import { enlaceWhatsApp } from "@/whatsapp";
+import { CampoDireccion } from "./direccion";
 import styles from "./pedido.module.css";
 
 const CANTIDAD_MAXIMA = 99;
@@ -33,6 +34,7 @@ type Props = {
 export function Pedido({ local, numero, productos, children }: Props) {
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [aclaracion, setAclaracion] = useState("");
+  const [direccion, setDireccion] = useState("");
   const dialogo = useRef<HTMLDialogElement>(null);
   const clave = `pedido-${local.id}`;
 
@@ -89,6 +91,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
       )
       .join("\n"),
     `Total: ${formatearPrecio(total)}`,
+    ...(direccion.trim() ? [`Dirección: ${direccion.trim()}`] : []),
     ...(aclaracion.trim() ? [`Aclaración: ${aclaracion.trim()}`] : []),
   ].join("\n\n");
 
@@ -145,6 +148,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
               </li>
             ))}
           </ul>
+          <CampoDireccion valor={direccion} alCambiar={setDireccion} />
           <label>
             Aclaraciones (opcional)
             <textarea

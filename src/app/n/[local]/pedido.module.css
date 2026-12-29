@@ -129,6 +129,7 @@
   font-weight: 700;
 }
 
+.contenido input,
 .contenido textarea {
   display: block;
   width: 100%;
@@ -140,6 +141,31 @@
   font: inherit;
   font-weight: 400;
   resize: vertical;
+}
+
+.contenido .ubicacion {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border: 1px solid var(--texto-suave);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contenido .ubicacion:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.aviso:not(:empty) {
+  margin-top: 6px;
+  color: var(--texto-suave);
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .total {
