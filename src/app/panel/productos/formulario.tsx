@@ -144,7 +144,10 @@ export function FormularioProducto({ accion, categorias, producto }: Props) {
         </p>
       )}
       <button disabled={enviando}>{enviando ? "Guardando…" : "Guardar"}</button>
-      <Link href="/panel" className={styles.enlace}>
+      <Link
+        href={producto ? `/panel?abierta=${producto.categoria_id}` : "/panel"}
+        className={styles.enlace}
+      >
         Cancelar
       </Link>
     </form>
