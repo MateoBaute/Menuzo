@@ -176,6 +176,34 @@
   font-size: 22px;
 }
 
+.apartados {
+  margin-top: 32px;
+  border-top: 1px solid var(--linea);
+}
+
+.apartados details {
+  border-bottom: 1px solid var(--linea);
+}
+
+.apartados summary {
+  padding: 18px 0;
+  cursor: pointer;
+}
+
+.apartados h2 {
+  display: inline;
+  font-size: 20px;
+}
+
+.apartados summary span {
+  margin-left: 10px;
+  color: var(--texto-suave);
+}
+
+.apartados li:last-child {
+  border-bottom: 0;
+}
+
 .producto {
   display: flex;
   gap: 14px;
@@ -288,32 +316,4 @@
 
 .horario button {
   justify-self: start;
-}
-
-.apartados {
-  margin-top: 32px;
-  border-top: 1px solid var(--linea);
-}
-
-.apartados details {
-  border-bottom: 1px solid var(--linea);
-}
-
-.apartados summary {
-  padding: 18px 0;
-  cursor: pointer;
-}
-
-.apartados h2 {
-  display: inline;
-  font-size: 20px;
-}
-
-.apartados summary span {
-  margin-left: 10px;
-  color: var(--texto-suave);
-}
-
-.apartados li:last-child {
-  border-bottom: 0;
 }
