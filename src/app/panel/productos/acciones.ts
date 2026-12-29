@@ -86,7 +86,7 @@ export async function agregarProducto(
   }
 
   refrescar();
-  redirect("/panel");
+  redirect(`/panel?abierta=${producto.categoria_id}`);
 }
 
 export async function editarProducto(
@@ -125,7 +125,7 @@ export async function editarProducto(
   if (archivo) await borrarFoto(supabase, actual.foto);
 
   refrescar();
-  redirect("/panel");
+  redirect(`/panel?abierta=${producto.categoria_id}`);
 }
 
 export async function cambiarAgotado(id: string, agotado: boolean) {
@@ -137,11 +137,11 @@ export async function cambiarAgotado(id: string, agotado: boolean) {
 
 export async function borrarProducto(id: string) {
   const supabase = await crearSupabase();
-  const { data, error } = await supabase.from("productos").delete().eq("id", id).select("foto");
+  const { data, error } = await supabase.from("productos").delete().eq("id", id).select("foto, categoria_id");
   if (error) throw error;
   for (const { foto } of data) await borrarFoto(supabase, foto);
   refrescar();
-  redirect("/panel");
+  redirect(data[0] ? `/panel?abierta=${data[0].categoria_id}` : "/panel");
 }
 
 async function buscarLocal(supabase: Supabase): Promise<string | undefined> {
