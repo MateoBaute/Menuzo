@@ -14,7 +14,9 @@ export const metadata: Metadata = { title: "Panel | Menuzo" };
 type Fila = Pick<Producto, "id" | "nombre" | "precio" | "opciones" | "foto" | "agotado">;
 type Seccion = { id: string; nombre: string; productos: Fila[] };
 
-export default async function Panel() {
+export default async function Panel({ searchParams }: PageProps<"/panel">) {
+  // Después de editar un producto se vuelve con su categoría desplegada.
+  const { abierta } = await searchParams;
   const supabase = await crearSupabase();
   const { data: sesion } = await supabase.auth.getClaims();
   if (!sesion) redirect("/panel/entrar");
@@ -63,17 +65,21 @@ export default async function Panel() {
               </Link>
             </>
           )}
-          {categorias.data.map((categoria) => (
-            <section key={categoria.id} className={styles.categoria}>
-              <h2>{categoria.nombre}</h2>
-              {categoria.productos.length === 0 && <p>Sin productos por ahora.</p>}
-              <ul>
-                {categoria.productos.map((producto) => (
-                  <FilaProducto key={producto.id} producto={producto} />
-                ))}
-              </ul>
-            </section>
-          ))}
+          <div className={styles.apartados}>
+            {categorias.data.map(({ id, nombre, productos }) => (
+              <details key={id} open={id === abierta}>
+                <summary>
+                  <h2>{nombre}</h2>
+                  <span>{contarProductos(productos.length)}</span>
+                </summary>
+                <ul>
+                  {productos.map((producto) => (
+                    <FilaProducto key={producto.id} producto={producto} />
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
         </>
       ) : (
         <>
@@ -86,6 +92,11 @@ export default async function Panel() {
       </form>
     </main>
   );
+}
+
+function contarProductos(cantidad: number) {
+  if (cantidad === 0) return "Sin productos";
+  return cantidad === 1 ? "1 producto" : `${cantidad} productos`;
 }
 
 function FilaProducto({ producto }: { producto: Fila }) {
