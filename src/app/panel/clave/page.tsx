@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import styles from "../panel.module.css";
 import { FormularioClave } from "./formulario";
+import { EnlaceVencido } from "./vencido";
 
 export const metadata: Metadata = {
   title: "Elegir contraseña | Menuzo",
@@ -10,16 +11,16 @@ export const metadata: Metadata = {
 };
 
 export default async function Clave({ searchParams }: PageProps<"/panel/clave">) {
-  const { tipo, token } = await searchParams;
+  const { tipo, token, vence } = await searchParams;
+  // Solo sirve para avisar al abrirlo: quien rechaza un enlace vencido es Supabase, al guardar.
+  const vencido = Number(vence) < Date.now();
 
   return (
     <main className={styles.pagina}>
-      {typeof tipo === "string" && typeof token === "string" ? (
-        <>
-          <h1>Elegí tu contraseña</h1>
-          <p>Usá al menos 8 caracteres. Solo vos la vas a saber: en Menuzo no la vemos.</p>
-          <FormularioClave tipo={tipo} token={token} />
-        </>
+      {vencido ? (
+        <EnlaceVencido />
+      ) : typeof tipo === "string" && typeof token === "string" ? (
+        <FormularioClave tipo={tipo} token={token} />
       ) : (
         <>
           <h1>Este enlace está incompleto</h1>
