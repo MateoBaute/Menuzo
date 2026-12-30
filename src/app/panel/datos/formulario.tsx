@@ -58,8 +58,18 @@ export function FormularioDatos({ local }: Props) {
         <input name="direccion" defaultValue={local.direccion} maxLength={150} />
       </label>
       <label>
-        Teléfono (opcional)
-        <input name="telefono" type="tel" defaultValue={local.telefono ?? ""} maxLength={40} />
+        Celular con WhatsApp (opcional)
+        <input
+          name="telefono"
+          type="tel"
+          placeholder="099 123 456"
+          defaultValue={local.telefono ?? ""}
+          maxLength={40}
+          aria-describedby="ayuda-telefono"
+        />
+        <small id="ayuda-telefono" className={styles.nota}>
+          A este número te llegan los pedidos del menú, y también se muestra a tus clientes.
+        </small>
       </label>
 
       <fieldset>

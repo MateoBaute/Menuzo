@@ -44,6 +44,14 @@ Los colores se cambian en la tabla `locales`: el principal es el fondo del encab
 
 En `/panel` entra el administrador de cada local con su email y contraseña, y maneja sus productos, categorías y datos. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Las fotos y los logos se guardan en Supabase Storage, en `fotos`.
 
+## Pedidos por WhatsApp
+
+En el menú, el cliente arma un pedido y el botón "Finalizar y enviar pedido" abre WhatsApp con el mensaje escrito para el local. No se cobra ni se guarda nada en la base.
+
+El pedido va al teléfono de los datos del local, que tiene que ser un celular uruguayo (`099 123 456`) o un número con `+` y código de país. Si falta o no sirve, el menú se ve sin botones para pedir y el panel lo avisa. En los locales de ejemplo, WhatsApp pregunta a quién mandarlo.
+
+El cliente elige entre retirar y delivery. En delivery la dirección es obligatoria, va como texto, y el mensaje le pregunta al local si el envío tiene costo extra. "Usar mi ubicación actual" la completa con la puerta más cercana según el [servicio público de direcciones de Uruguay](https://direcciones.ide.uy), que es gratuito y no pide clave. El navegador le manda la ubicación directo a ese servicio y Menuzo no la guarda.
+
 ## Revisar antes de subir
 
 ```bash

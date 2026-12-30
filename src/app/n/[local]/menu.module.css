@@ -83,8 +83,10 @@
 
 .producto {
   display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   padding: 18px 0;
   border-bottom: 1px solid var(--linea);
 }
@@ -117,19 +119,29 @@
   white-space: nowrap;
 }
 
-.producto p.precio {
+.compra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
   margin-top: 6px;
 }
 
 .opciones {
-  margin-top: 6px;
-  font-size: 15px;
+  flex-basis: 100%;
 }
 
-.opciones div {
+.opciones li {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
+  padding: 4px 0;
+}
+
+.opciones li > span:first-child {
+  flex: 1;
+  min-width: 0;
 }
 
 .agotado img {
