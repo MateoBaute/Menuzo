@@ -278,8 +278,22 @@
   margin-top: 16px;
 }
 
-.desplegable .confirmar .peligro {
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.estado .confirmar,
+.estado .peligro {
   margin-top: 0;
+}
+
+.desplegable details .estado {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--linea);
 }
 
 .desplegable details[open] {
@@ -364,7 +378,7 @@
   font-weight: 400;
 }
 
-.desplegable > .confirmar {
+.desplegable > .estado {
   margin: 0 0 20px;
 }
 
@@ -418,6 +432,12 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.botones .principal {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: #fff;
 }
 
 .botones .eliminar {
