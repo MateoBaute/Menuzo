@@ -1,8 +1,7 @@
 "use server";
 
-import { FunctionsHttpError } from "@supabase/supabase-js";
 import { calcularVencimiento } from "@/enlaces";
-import { crearSupabase } from "@/supabase";
+import { llamarFuncion } from "@/funciones";
 import { refrescar } from "../panel/refrescar";
 
 export type Acceso = { email: string; tipo: "invite" | "recovery"; token: string };
@@ -10,18 +9,10 @@ export type EstadoAcceso = { error: string } | { acceso: Acceso; vence: number }
 export type Estado = { error?: string; listo?: string } | null;
 
 /** La función de Supabase revisa que quien pide sea dueño de Menuzo. */
-async function pedir<T>(cuerpo: Record<string, unknown>): Promise<{ datos: T } | { error: string }> {
-  const supabase = await crearSupabase();
-  const { data, error } = await supabase.functions.invoke<T>("accesos", { body: cuerpo });
-  if (!error && data) {
-    refrescar();
-    return { datos: data };
-  }
-  if (error instanceof FunctionsHttpError && [400, 404, 409].includes(error.context.status)) {
-    return { error: (await error.context.json()).error };
-  }
-  console.error(`Falló "${cuerpo.accion}":`, error);
-  return { error: "Algo falló. Probá de nuevo." };
+async function pedir<T>(cuerpo: Record<string, unknown>) {
+  const respuesta = await llamarFuncion<T>("accesos", cuerpo);
+  if ("datos" in respuesta) refrescar();
+  return respuesta;
 }
 
 export async function crearLocal(_anterior: Estado, datos: FormData): Promise<Estado> {
