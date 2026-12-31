@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { formatearFecha, hoy, sumarMes } from "@/fechas";
-import { crearSupabase } from "@/supabase";
 import { salir } from "../panel/acciones";
 import styles from "../panel/panel.module.css";
+import { exigirDueno } from "./dueno";
 import { CrearEnlace } from "./enlace";
 import { AltaLocal, BajaLocal, Pago, ReactivarLocal } from "./formularios";
 
@@ -21,12 +21,8 @@ type Local = {
 };
 
 export default async function Admin() {
-  const supabase = await crearSupabase();
-  const { data: sesion } = await supabase.auth.getClaims();
-  if (!sesion) redirect("/panel/entrar");
-
-  const { data: dueno } = await supabase.from("duenos").select("usuario_id").maybeSingle();
-  if (!dueno) notFound();
+  const { supabase, conCodigo } = await exigirDueno();
+  if (!conCodigo) redirect("/admin/codigo");
 
   const { data: locales, error } = await supabase.functions.invoke<Local[]>("accesos", {
     body: { accion: "listar" },
