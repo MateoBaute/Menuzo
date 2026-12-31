@@ -51,10 +51,16 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
             <Link href="/panel/datos">Datos del local</Link>
           </nav>
           {!numeroWhatsApp(local.data.telefono) && (
-            <p>
-              Tu menú todavía no recibe pedidos. Cargá tu celular con WhatsApp, por ejemplo 099 123
-              456, en <Link href="/panel/datos">Datos del local</Link>.
-            </p>
+            <section className={styles.falta}>
+              <h2>Falta tu número de WhatsApp</h2>
+              <p>
+                Es obligatorio para recibir pedidos. Hasta que lo cargues, tus clientes ven el menú
+                pero no pueden pedir.
+              </p>
+              <Link href="/panel/datos#whatsapp" className={styles.agregar}>
+                Cargar mi WhatsApp
+              </Link>
+            </section>
           )}
           {categorias.data.length > 0 ? (
             <>

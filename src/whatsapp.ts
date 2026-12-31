@@ -9,9 +9,14 @@ export function numeroWhatsApp(telefono: string | null) {
   const digitos = escrito.replace(/[\s().-]/g, "");
   const uruguayo = /^(?:\+?598)?0?(9\d{7})$/.exec(digitos);
   if (uruguayo) return `598${uruguayo[1]}`;
+  // Con el código de Uruguay solo queda el fijo, de 8 números. Lo demás es un celular mal escrito.
+  if (/^\+598(?![24]\d{7}$)/.test(digitos)) return null;
   const internacional = /^\+([1-9]\d{7,14})$/.exec(digitos);
   return internacional ? internacional[1] : null;
 }
+
+export const NUMERO_INVALIDO =
+  "Revisá el número de WhatsApp. Escribilo como 099 123 456 o, si es de otro país, con + y el código del país.";
 
 /** Abre WhatsApp con el mensaje escrito. Sin número, WhatsApp pregunta a quién mandarlo. */
 export function enlaceWhatsApp(numero: string | null, mensaje: string) {

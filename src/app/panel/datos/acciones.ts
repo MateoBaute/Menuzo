@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { llamarFuncion } from "@/funciones";
 import type { Horario } from "@/menu";
 import { crearSupabase } from "@/supabase";
+import { NUMERO_INVALIDO, numeroWhatsApp } from "@/whatsapp";
 import { borrarFoto, leerFoto, subirFoto } from "../fotos";
 import { refrescar } from "../refrescar";
 
@@ -17,6 +18,11 @@ export async function guardarDatos(
 
   const nombre = texto("nombre");
   if (!nombre) return { error: "Escribí el nombre del local." };
+
+  // Sin un número que sirva, el local no puede recibir pedidos.
+  const telefono = texto("telefono");
+  if (!telefono) return { error: "Escribí el celular con WhatsApp del local." };
+  if (!numeroWhatsApp(telefono)) return { error: NUMERO_INVALIDO };
 
   const horas = datos.getAll("horas");
   const horarios: Horario[] = datos.getAll("dias").map((dias, i) => ({
@@ -45,7 +51,7 @@ export async function guardarDatos(
       nombre,
       descripcion: texto("descripcion"),
       direccion: texto("direccion"),
-      telefono: texto("telefono") || null,
+      telefono,
       horarios,
       logo,
     })
