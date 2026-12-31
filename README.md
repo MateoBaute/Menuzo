@@ -52,6 +52,17 @@ Los colores se cambian en la tabla `locales`: el principal es el fondo del encab
 
 En `/panel` entra el administrador de cada local con su email y contraseña, y maneja sus productos, categorías y datos. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Las fotos y los logos se guardan en Supabase Storage, en `fotos`.
 
+### Verificar el mail
+
+En "Datos del local", el administrador pide un código de 6 números, que le llega al mail con el que entra, y lo escribe ahí. El código vence en 15 minutos, se puede probar 5 veces y se pueden pedir 5 por día. Quién verificó queda en la tabla `verificaciones_mail`.
+
+Los mails los manda la función `supabase/functions/verificar-mail`. La cuenta se configura en Supabase, en Edge Functions > Secrets, y nunca en el código:
+
+- `SMTP_USUARIO`: la dirección de Gmail
+- `SMTP_CLAVE`: una [contraseña de aplicación](https://myaccount.google.com/apppasswords) de esa cuenta, no la contraseña común. Si se cambia la contraseña de Google, hay que crear otra
+
+Para usar otro servicio, como Resend, también se cargan `SMTP_SERVIDOR` y `SMTP_DESDE` (la dirección que ve quien recibe el mail). El puerto es el 465.
+
 ## Pedidos por WhatsApp
 
 En el menú, el cliente arma un pedido y el botón "Finalizar y enviar pedido" abre WhatsApp con el mensaje escrito para el local. No se cobra ni se guarda nada en la base.

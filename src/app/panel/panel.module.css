@@ -181,6 +181,14 @@
   font-size: 22px;
 }
 
+.mail {
+  overflow-wrap: anywhere;
+}
+
+.verificado {
+  color: #1d6b3a;
+}
+
 .apartados {
   margin-top: 32px;
   border-top: 1px solid var(--linea);

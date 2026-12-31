@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { llamarFuncion } from "@/funciones";
 import type { Horario } from "@/menu";
 import { crearSupabase } from "@/supabase";
 import { borrarFoto, leerFoto, subirFoto } from "../fotos";
@@ -58,4 +59,26 @@ export async function guardarDatos(
 
   refrescar();
   redirect("/panel");
+}
+
+export type EstadoMail = { error: string } | null;
+
+export async function enviarCodigo(_anterior: EstadoMail): Promise<EstadoMail> {
+  const respuesta = await llamarFuncion("verificar-mail", { accion: "enviar" });
+  if ("error" in respuesta) return respuesta;
+  refrescar();
+  return null;
+}
+
+export async function comprobarCodigo(
+  _anterior: EstadoMail,
+  datos: FormData,
+): Promise<EstadoMail> {
+  const codigo = String(datos.get("codigo") ?? "").replace(/\s/g, "");
+  if (!/^\d{6}$/.test(codigo)) return { error: "El código tiene 6 números." };
+
+  const respuesta = await llamarFuncion("verificar-mail", { accion: "comprobar", codigo });
+  if ("error" in respuesta) return respuesta;
+  refrescar();
+  return null;
 }
