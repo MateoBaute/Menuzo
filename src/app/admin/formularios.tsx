@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, startTransition, useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { formatearFecha } from "@/fechas";
 import styles from "../panel/panel.module.css";
 import { cambiarEstado, crearLocal, eliminarLocal, type Estado, guardarPago } from "./acciones";
@@ -132,66 +132,25 @@ export function Pago({ local_id, pagado_hasta, proximo }: PropsPago) {
 type PropsLocal = { local_id: string; nombre: string };
 
 export function BajaLocal({ local_id, nombre }: PropsLocal) {
-  return (
-    <Confirmar
-      accion={cambiarEstado.bind(null, local_id, false)}
-      boton="Dar de baja"
-      confirmar="Sí, dar de baja"
-      enCurso="Guardando…"
-    >
-      <p>
-        ¿Dar de baja {nombre}? Se oculta su menú y no puede usar su panel. No se borra nada y lo podés
-        reactivar cuando quieras.
-      </p>
-    </Confirmar>
-  );
-}
-
-export function EliminarLocal({ local_id, nombre }: PropsLocal) {
-  return (
-    <Confirmar
-      accion={eliminarLocal.bind(null, local_id)}
-      boton="Eliminar local"
-      confirmar="Sí, eliminar"
-      enCurso="Eliminando…"
-    >
-      <p>
-        <strong>¿Estás seguro que quieres eliminar este local?</strong>
-      </p>
-      <p>
-        Se borran para siempre {nombre}, su menú, sus productos, sus fotos y su usuario. No se puede
-        deshacer.
-      </p>
-    </Confirmar>
-  );
-}
-
-type PropsConfirmar = {
-  accion: (anterior: Estado) => Promise<Estado>;
-  boton: string;
-  confirmar: string;
-  enCurso: string;
-  children: ReactNode;
-};
-
-/** Un botón que, antes de hacer algo, muestra el aviso que va adentro y pide confirmarlo. */
-function Confirmar({ accion, boton, confirmar, enCurso, children }: PropsConfirmar) {
   const [confirmando, setConfirmando] = useState(false);
-  const [estado, enviar, enviando] = useActionState(accion, null);
+  const [estado, enviar, enviando] = useActionState(cambiarEstado.bind(null, local_id, false), null);
 
   if (!confirmando) {
     return (
       <button type="button" className={styles.peligro} onClick={() => setConfirmando(true)}>
-        {boton}
+        Dar de baja
       </button>
     );
   }
   return (
     <form action={enviar} className={styles.confirmar}>
-      {children}
+      <p>
+        ¿Dar de baja {nombre}? Se oculta su menú y no puede usar su panel. No se borra nada y lo podés
+        reactivar cuando quieras.
+      </p>
       <Aviso estado={estado} />
       <button className={styles.peligro} disabled={enviando}>
-        {enviando ? enCurso : confirmar}
+        {enviando ? "Guardando…" : "Sí, dar de baja"}
       </button>
       <button
         type="button"
@@ -203,6 +162,70 @@ function Confirmar({ accion, boton, confirmar, enCurso, children }: PropsConfirm
         No, dejarlo
       </button>
     </form>
+  );
+}
+
+export function EliminarLocal({ local_id, nombre }: PropsLocal) {
+  const [abierta, setAbierta] = useState(false);
+  return (
+    <>
+      <button type="button" className={styles.peligro} onClick={() => setAbierta(true)}>
+        Eliminar local
+      </button>
+      {abierta && (
+        <VentanaEliminar local_id={local_id} nombre={nombre} alCerrar={() => setAbierta(false)} />
+      )}
+    </>
+  );
+}
+
+/** Se abre encima de la página. Se cierra con Cancelar, con Escape o tocando afuera. */
+function VentanaEliminar({ local_id, nombre, alCerrar }: PropsLocal & { alCerrar: () => void }) {
+  const ventana = useRef<HTMLDialogElement>(null);
+  const titulo = useId();
+  const detalle = useId();
+  const [estado, enviar, enviando] = useActionState(eliminarLocal.bind(null, local_id), null);
+
+  useEffect(() => {
+    if (!ventana.current?.open) ventana.current?.showModal();
+  }, []);
+
+  const cerrar = () => {
+    if (!enviando) ventana.current?.close();
+  };
+
+  return (
+    <dialog
+      ref={ventana}
+      className={styles.ventana}
+      aria-labelledby={titulo}
+      aria-describedby={detalle}
+      onClose={alCerrar}
+      onCancel={(evento) => {
+        if (enviando) evento.preventDefault();
+      }}
+      onClick={(evento) => {
+        // El formulario ocupa toda la ventana: si el toque no cayó en él, fue afuera.
+        if (evento.target === evento.currentTarget) cerrar();
+      }}
+    >
+      <form action={enviar}>
+        <h2 id={titulo}>¿Estás seguro que quieres eliminar este local?</h2>
+        <p id={detalle}>
+          Se borran para siempre <strong>{nombre}</strong>, su menú, sus productos, sus fotos y su
+          usuario. No se puede deshacer.
+        </p>
+        <Aviso estado={estado} />
+        <div className={styles.botones}>
+          <button type="button" disabled={enviando} autoFocus onClick={cerrar}>
+            Cancelar
+          </button>
+          <button className={styles.eliminar} disabled={enviando}>
+            {enviando ? "Eliminando…" : "Eliminar"}
+          </button>
+        </div>
+      </form>
+    </dialog>
   );
 }
 
