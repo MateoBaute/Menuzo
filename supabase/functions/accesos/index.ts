@@ -40,6 +40,9 @@ async function esDueno(pedido: Request) {
   if (!token) return false;
   const { data } = await supabase.auth.getUser(token);
   if (!data.user) return false;
+  // aal2: además de la contraseña, escribió el código de su celular.
+  const { data: sesion } = await supabase.auth.getClaims(token);
+  if (sesion?.claims.aal !== "aal2") return false;
   const { data: dueno, error } = await supabase
     .from("duenos")
     .select("usuario_id")

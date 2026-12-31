@@ -36,7 +36,14 @@ insert into duenos (usuario_id)
 select id from auth.users where email = 'tu@email.com';
 ```
 
-Lo que se hace desde este panel pasa por la función `supabase/functions/accesos`, que corre en Supabase.
+La primera vez, `/admin` pide activar un segundo paso con Google Authenticator u otra app de códigos. Después, cada vez que se inicia sesión pide el código de la app además de la contraseña. Si se pierde el celular, en SQL Editor de Supabase se borra la clave y el panel vuelve a pedir la activación:
+
+```sql
+delete from auth.mfa_factors
+where user_id = (select id from auth.users where email = 'tu@email.com');
+```
+
+Lo que se hace desde este panel pasa por la función `supabase/functions/accesos`, que corre en Supabase y rechaza a quien no escribió el código.
 
 Los colores se cambian en la tabla `locales`: el principal es el fondo del encabezado y conviene oscuro, y el de acento es el de los botones y conviene claro. Los cambios se ven la próxima vez que se abre el menú.
 
