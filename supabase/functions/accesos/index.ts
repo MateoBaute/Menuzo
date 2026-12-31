@@ -1,5 +1,5 @@
-// Lo que solo puede hacer quien maneja Menuzo: dar de alta y de baja locales, anotar pagos
-// y crear los enlaces con los que cada local elige su contraseña.
+// Lo que solo puede hacer quien maneja Menuzo: dar de alta, de baja y eliminar locales,
+// anotar pagos y crear los enlaces con los que cada local elige su contraseña.
 // Corre en Supabase para que la clave secreta nunca pase por la app.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -21,6 +21,8 @@ Deno.serve(async (pedido) => {
         return await crearLocal(texto(datos.nombre), texto(datos.ruta));
       case "estado":
         return await cambiarLocal(texto(datos.local_id), { activo: datos.activo === true });
+      case "eliminar":
+        return await eliminarLocal(texto(datos.local_id));
       case "pago":
         return await guardarPago(texto(datos.local_id), texto(datos.pagado_hasta));
       case "enlace":
@@ -102,6 +104,54 @@ async function cambiarLocal(
   if (error) throw error;
   if (data.length === 0) return responder({ error: "Ese local ya no existe." }, 404);
   return responder({ ok: true });
+}
+
+/**
+ * Borra para siempre el local con su usuario, sus fotos, sus categorías y sus productos.
+ * El local va último: si algo falla antes, sigue en la lista y se puede volver a intentar.
+ */
+async function eliminarLocal(local_id: string) {
+  const { data: local, error } = await supabase
+    .from("locales")
+    .select("id, administradores(usuario_id)")
+    .eq("id", local_id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!local) return responder({ error: "Ese local ya no existe." }, 404);
+
+  for (const { usuario_id } of local.administradores) {
+    const { data: dueno, error: alBuscar } = await supabase
+      .from("duenos")
+      .select("usuario_id")
+      .eq("usuario_id", usuario_id)
+      .maybeSingle();
+    if (alBuscar) throw alBuscar;
+    // Quien maneja Menuzo nunca pierde su usuario, aunque también administre un local.
+    if (dueno) continue;
+    const { error: alBorrar } = await supabase.auth.admin.deleteUser(usuario_id);
+    if (alBorrar) throw alBorrar;
+  }
+
+  await borrarFotos(local.id);
+
+  // Las categorías y los productos se borran junto con el local.
+  const { error: alEliminar } = await supabase.from("locales").delete().eq("id", local.id);
+  if (alEliminar) throw alEliminar;
+  return responder({ ok: true });
+}
+
+async function borrarFotos(local_id: string) {
+  const fotos = supabase.storage.from("fotos");
+  while (true) {
+    const { data, error } = await fotos.list(local_id, { limit: 1000 });
+    if (error) throw error;
+    if (data.length === 0) return;
+    const { data: borradas, error: alBorrar } = await fotos.remove(
+      data.map(({ name }) => `${local_id}/${name}`),
+    );
+    if (alBorrar) throw alBorrar;
+    if (borradas.length === 0) throw new Error(`No se pudieron borrar las fotos de ${local_id}.`);
+  }
 }
 
 /** Sin fecha, el local queda como que no pagó. */

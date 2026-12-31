@@ -278,6 +278,24 @@
   margin-top: 16px;
 }
 
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.estado .confirmar,
+.estado .peligro {
+  margin-top: 0;
+}
+
+.desplegable details .estado {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--linea);
+}
+
 .desplegable details[open] {
   padding-bottom: 24px;
 }
@@ -360,7 +378,7 @@
   font-weight: 400;
 }
 
-.desplegable > .confirmar {
+.desplegable > .estado {
   margin: 0 0 20px;
 }
 
@@ -370,4 +388,73 @@
 
 .cargado .confirmar {
   margin-top: 16px;
+}
+
+.ventana {
+  width: calc(100% - 40px);
+  max-width: 400px;
+  margin: auto;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--texto);
+  box-shadow: 0 20px 60px rgb(43 26 22 / 0.3);
+}
+
+.ventana::backdrop {
+  background: rgb(43 26 22 / 0.55);
+}
+
+.ventana form {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+}
+
+.ventana h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.botones button {
+  padding: 13px 16px;
+  border: 1px solid #94807a;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botones .principal {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: #fff;
+}
+
+.botones .eliminar {
+  border-color: #a81f12;
+  background: #a81f12;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ventana,
+  .ventana::backdrop {
+    animation: aparecer 0.15s ease-out;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
 }

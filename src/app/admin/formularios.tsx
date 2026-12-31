@@ -1,9 +1,9 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState } from "react";
+import { type ReactNode, startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { formatearFecha } from "@/fechas";
 import styles from "../panel/panel.module.css";
-import { cambiarEstado, crearLocal, type Estado, guardarPago } from "./acciones";
+import { cambiarEstado, crearLocal, eliminarLocal, type Estado, guardarPago } from "./acciones";
 
 /** "Café Ñandú" pasa a "cafe-nandu". */
 function armarRuta(nombre: string) {
@@ -129,37 +129,115 @@ export function Pago({ local_id, pagado_hasta, proximo }: PropsPago) {
   );
 }
 
-export function BajaLocal({ local_id, nombre }: { local_id: string; nombre: string }) {
-  const [confirmando, setConfirmando] = useState(false);
-  const [estado, enviar, enviando] = useActionState(cambiarEstado.bind(null, local_id, false), null);
+type PropsLocal = { local_id: string; nombre: string };
 
-  if (!confirmando) {
-    return (
-      <button type="button" className={styles.peligro} onClick={() => setConfirmando(true)}>
-        Dar de baja
-      </button>
-    );
-  }
+export function BajaLocal({ local_id, nombre }: PropsLocal) {
   return (
-    <form action={enviar} className={styles.confirmar}>
-      <p>
-        ¿Dar de baja {nombre}? Se oculta su menú y no puede usar su panel. No se borra nada y lo podés
-        reactivar cuando quieras.
-      </p>
-      <Aviso estado={estado} />
-      <button className={styles.peligro} disabled={enviando}>
-        {enviando ? "Guardando…" : "Sí, dar de baja"}
+    <BotonConAviso
+      clase={styles.secundario}
+      boton="Dar de baja"
+      titulo="¿Dar de baja este local?"
+      confirmar="Dar de baja"
+      enCurso="Guardando…"
+      accion={cambiarEstado.bind(null, local_id, false)}
+    >
+      Se oculta el menú de <strong>{nombre}</strong> y no puede usar su panel. No se borra nada y lo
+      podés reactivar cuando quieras.
+    </BotonConAviso>
+  );
+}
+
+export function EliminarLocal({ local_id, nombre }: PropsLocal) {
+  return (
+    <BotonConAviso
+      clase={styles.peligro}
+      boton="Eliminar local"
+      titulo="¿Estás seguro que quieres eliminar este local?"
+      confirmar="Eliminar"
+      enCurso="Eliminando…"
+      claseConfirmar={styles.eliminar}
+      accion={eliminarLocal.bind(null, local_id)}
+    >
+      Se borran para siempre <strong>{nombre}</strong>, su menú, sus productos, sus fotos y su
+      usuario. No se puede deshacer.
+    </BotonConAviso>
+  );
+}
+
+type PropsVentana = {
+  titulo: string;
+  confirmar: string;
+  enCurso: string;
+  claseConfirmar?: string;
+  accion: (anterior: Estado) => Promise<Estado>;
+  children: ReactNode;
+};
+
+/** Un botón que, antes de hacer algo, abre una ventana para confirmarlo. */
+function BotonConAviso({ clase, boton, ...ventana }: PropsVentana & { clase: string; boton: string }) {
+  const [abierta, setAbierta] = useState(false);
+  return (
+    <>
+      <button type="button" className={clase} onClick={() => setAbierta(true)}>
+        {boton}
       </button>
-      <button
-        type="button"
-        className={styles.secundario}
-        disabled={enviando}
-        autoFocus
-        onClick={() => setConfirmando(false)}
-      >
-        No, dejarlo
-      </button>
-    </form>
+      {abierta && <Ventana {...ventana} alCerrar={() => setAbierta(false)} />}
+    </>
+  );
+}
+
+/** Se abre encima de la página. Se cierra con Cancelar, con Escape o tocando afuera. */
+function Ventana({
+  titulo,
+  confirmar,
+  enCurso,
+  claseConfirmar,
+  accion,
+  children,
+  alCerrar,
+}: PropsVentana & { alCerrar: () => void }) {
+  const ventana = useRef<HTMLDialogElement>(null);
+  const idTitulo = useId();
+  const idDetalle = useId();
+  const [estado, enviar, enviando] = useActionState(accion, null);
+
+  useEffect(() => {
+    if (!ventana.current?.open) ventana.current?.showModal();
+  }, []);
+
+  const cerrar = () => {
+    if (!enviando) ventana.current?.close();
+  };
+
+  return (
+    <dialog
+      ref={ventana}
+      className={styles.ventana}
+      aria-labelledby={idTitulo}
+      aria-describedby={idDetalle}
+      onClose={alCerrar}
+      onCancel={(evento) => {
+        if (enviando) evento.preventDefault();
+      }}
+      onClick={(evento) => {
+        // El formulario ocupa toda la ventana: si el toque no cayó en él, fue afuera.
+        if (evento.target === evento.currentTarget) cerrar();
+      }}
+    >
+      <form action={enviar}>
+        <h2 id={idTitulo}>{titulo}</h2>
+        <p id={idDetalle}>{children}</p>
+        <Aviso estado={estado} />
+        <div className={styles.botones}>
+          <button type="button" disabled={enviando} autoFocus onClick={cerrar}>
+            Cancelar
+          </button>
+          <button className={claseConfirmar ?? styles.principal} disabled={enviando}>
+            {enviando ? enCurso : confirmar}
+          </button>
+        </div>
+      </form>
+    </dialog>
   );
 }
 

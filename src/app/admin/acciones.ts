@@ -40,6 +40,11 @@ export async function cambiarEstado(
   return "error" in respuesta ? respuesta : null;
 }
 
+export async function eliminarLocal(local_id: string, _anterior: Estado): Promise<Estado> {
+  const respuesta = await pedir({ accion: "eliminar", local_id });
+  return "error" in respuesta ? respuesta : null;
+}
+
 export async function guardarPago(
   local_id: string,
   _anterior: Estado,

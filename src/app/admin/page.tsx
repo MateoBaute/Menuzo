@@ -7,7 +7,7 @@ import { salir } from "../panel/acciones";
 import styles from "../panel/panel.module.css";
 import { exigirDueno } from "./dueno";
 import { CrearEnlace } from "./enlace";
-import { AltaLocal, BajaLocal, Pago, ReactivarLocal } from "./formularios";
+import { AltaLocal, BajaLocal, EliminarLocal, Pago, ReactivarLocal } from "./formularios";
 
 export const metadata: Metadata = { title: "Panel de Menuzo", robots: { index: false } };
 
@@ -55,7 +55,10 @@ export default async function Admin() {
           <ul>
             {deBaja.map((local) => (
               <FilaLocal key={local.id} local={local} hoy={fechaDeHoy}>
-                <ReactivarLocal local_id={local.id} />
+                <div className={styles.estado}>
+                  <ReactivarLocal local_id={local.id} />
+                  <EliminarLocal local_id={local.id} nombre={local.nombre} />
+                </div>
               </FilaLocal>
             ))}
           </ul>
@@ -129,10 +132,10 @@ function DetalleLocal({ local, hoy }: { local: Local; hoy: string }) {
       </p>
       <CrearEnlace local={local} />
       {activo && (
-        <>
-          <h3>Estado</h3>
+        <div className={styles.estado}>
           <BajaLocal local_id={id} nombre={nombre} />
-        </>
+          <EliminarLocal local_id={id} nombre={nombre} />
+        </div>
       )}
     </>
   );
