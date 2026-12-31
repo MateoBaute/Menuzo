@@ -278,6 +278,10 @@
   margin-top: 16px;
 }
 
+.desplegable .confirmar .peligro {
+  margin-top: 0;
+}
+
 .desplegable details[open] {
   padding-bottom: 24px;
 }

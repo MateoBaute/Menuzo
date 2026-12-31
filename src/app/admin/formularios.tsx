@@ -1,9 +1,9 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState } from "react";
+import { type ReactNode, startTransition, useActionState, useRef, useState } from "react";
 import { formatearFecha } from "@/fechas";
 import styles from "../panel/panel.module.css";
-import { cambiarEstado, crearLocal, type Estado, guardarPago } from "./acciones";
+import { cambiarEstado, crearLocal, eliminarLocal, type Estado, guardarPago } from "./acciones";
 
 /** "Café Ñandú" pasa a "cafe-nandu". */
 function armarRuta(nombre: string) {
@@ -129,26 +129,69 @@ export function Pago({ local_id, pagado_hasta, proximo }: PropsPago) {
   );
 }
 
-export function BajaLocal({ local_id, nombre }: { local_id: string; nombre: string }) {
+type PropsLocal = { local_id: string; nombre: string };
+
+export function BajaLocal({ local_id, nombre }: PropsLocal) {
+  return (
+    <Confirmar
+      accion={cambiarEstado.bind(null, local_id, false)}
+      boton="Dar de baja"
+      confirmar="Sí, dar de baja"
+      enCurso="Guardando…"
+    >
+      <p>
+        ¿Dar de baja {nombre}? Se oculta su menú y no puede usar su panel. No se borra nada y lo podés
+        reactivar cuando quieras.
+      </p>
+    </Confirmar>
+  );
+}
+
+export function EliminarLocal({ local_id, nombre }: PropsLocal) {
+  return (
+    <Confirmar
+      accion={eliminarLocal.bind(null, local_id)}
+      boton="Eliminar local"
+      confirmar="Sí, eliminar"
+      enCurso="Eliminando…"
+    >
+      <p>
+        <strong>¿Estás seguro que quieres eliminar este local?</strong>
+      </p>
+      <p>
+        Se borran para siempre {nombre}, su menú, sus productos, sus fotos y su usuario. No se puede
+        deshacer.
+      </p>
+    </Confirmar>
+  );
+}
+
+type PropsConfirmar = {
+  accion: (anterior: Estado) => Promise<Estado>;
+  boton: string;
+  confirmar: string;
+  enCurso: string;
+  children: ReactNode;
+};
+
+/** Un botón que, antes de hacer algo, muestra el aviso que va adentro y pide confirmarlo. */
+function Confirmar({ accion, boton, confirmar, enCurso, children }: PropsConfirmar) {
   const [confirmando, setConfirmando] = useState(false);
-  const [estado, enviar, enviando] = useActionState(cambiarEstado.bind(null, local_id, false), null);
+  const [estado, enviar, enviando] = useActionState(accion, null);
 
   if (!confirmando) {
     return (
       <button type="button" className={styles.peligro} onClick={() => setConfirmando(true)}>
-        Dar de baja
+        {boton}
       </button>
     );
   }
   return (
     <form action={enviar} className={styles.confirmar}>
-      <p>
-        ¿Dar de baja {nombre}? Se oculta su menú y no puede usar su panel. No se borra nada y lo podés
-        reactivar cuando quieras.
-      </p>
+      {children}
       <Aviso estado={estado} />
       <button className={styles.peligro} disabled={enviando}>
-        {enviando ? "Guardando…" : "Sí, dar de baja"}
+        {enviando ? enCurso : confirmar}
       </button>
       <button
         type="button"

@@ -7,7 +7,7 @@ import { salir } from "../panel/acciones";
 import styles from "../panel/panel.module.css";
 import { exigirDueno } from "./dueno";
 import { CrearEnlace } from "./enlace";
-import { AltaLocal, BajaLocal, Pago, ReactivarLocal } from "./formularios";
+import { AltaLocal, BajaLocal, EliminarLocal, Pago, ReactivarLocal } from "./formularios";
 
 export const metadata: Metadata = { title: "Panel de Menuzo", robots: { index: false } };
 
@@ -134,6 +134,8 @@ function DetalleLocal({ local, hoy }: { local: Local; hoy: string }) {
           <BajaLocal local_id={id} nombre={nombre} />
         </>
       )}
+      <h3>Eliminar</h3>
+      <EliminarLocal local_id={id} nombre={nombre} />
     </>
   );
 }

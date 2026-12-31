@@ -26,6 +26,7 @@ En `/admin`, quien maneja Menuzo ve todos los locales y puede:
 
 - dar de alta un local, con su nombre y la dirección de su menú (`mi-local` se abre en `/n/mi-local`)
 - darlo de baja: se oculta el menú y se corta su panel, sin borrar nada
+- eliminarlo: borra para siempre el local, sus productos, sus fotos y su usuario
 - anotar hasta cuándo pagó; al vencer solo se avisa, no se da de baja solo
 - crear el enlace para que el local elija su contraseña. Sirve una sola vez, vence en 3 horas y también se usa si se la olvida. La duración está en dos lugares que tienen que coincidir: `src/enlaces.ts` y, en Supabase, Authentication > Sign In / Providers > Email > "Email OTP expiration" (en segundos: 10800)
 
