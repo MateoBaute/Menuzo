@@ -63,6 +63,12 @@ Los mails los manda la función `supabase/functions/verificar-mail`. La cuenta s
 
 Para usar otro servicio, como Resend, también se cargan `SMTP_SERVIDOR` y `SMTP_DESDE` (la dirección que ve quien recibe el mail). El puerto es el 465.
 
+### Verificar el teléfono
+
+También en "Datos del local", el administrador pide un código y lo manda por WhatsApp desde el número que recibe los pedidos. En `/admin`, quien maneja Menuzo abre el chat de ese número y, si está el mensaje con el código, lo aprueba. No usa SMS ni servicios pagos. Es optativo, y si el local cambia el número hay que verificarlo de nuevo.
+
+El número que recibe los códigos se carga en `/admin`, en "Tu WhatsApp". Hasta entonces los locales no ven la opción de verificar.
+
 ## Pedidos por WhatsApp
 
 En el menú, el cliente arma un pedido y el botón "Finalizar y enviar pedido" abre WhatsApp con el mensaje escrito para el local. No se cobra ni se guarda nada en la base.

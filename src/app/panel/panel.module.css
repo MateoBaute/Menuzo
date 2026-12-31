@@ -486,3 +486,8 @@
     opacity: 0;
   }
 }
+
+.pendiente {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--linea);
+}

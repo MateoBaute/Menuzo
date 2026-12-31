@@ -88,3 +88,16 @@ export async function comprobarCodigo(
   refrescar();
   return null;
 }
+
+export type EstadoTelefono = { error: string } | null;
+
+export async function pedirVerificacion(_anterior: EstadoTelefono): Promise<EstadoTelefono> {
+  const supabase = await crearSupabase();
+  const { error } = await supabase.rpc("pedir_verificacion_telefono");
+  if (error) {
+    console.error("No se pudo pedir la verificación del teléfono:", error);
+    return { error: "Algo falló. Probá de nuevo." };
+  }
+  refrescar();
+  return null;
+}
