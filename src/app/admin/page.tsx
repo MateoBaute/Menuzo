@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { Desplegable } from "@/app/animaciones";
 import { Marco } from "@/app/marco";
 import { formatearFecha, hoy, sumarMes } from "@/fechas";
 import { ElegirColores } from "../panel/elegir-colores";
@@ -80,7 +81,7 @@ export default async function Admin() {
         </div>
 
         <div className={`${styles.desplegable} ${styles.colores}`}>
-          <details>
+          <Desplegable>
             <summary>
               <strong>Colores de tu panel</strong>
               <span>Solo cambian lo que ves vos</span>
@@ -88,7 +89,7 @@ export default async function Admin() {
             <ElegirColores local={dueno} accion={guardarMisColores}>
               Listo, tu panel ya tiene estos colores.
             </ElegirColores>
-          </details>
+          </Desplegable>
         </div>
       </main>
     </Marco>
@@ -101,13 +102,13 @@ type PropsFila = { local: Local; hoy: string; children?: ReactNode };
 function FilaLocal({ local, hoy, children }: PropsFila) {
   return (
     <li className={styles.desplegable}>
-      <details>
+      <Desplegable>
         <summary>
           <strong>{local.nombre}</strong>
           <EstadoPago local={local} hoy={hoy} />
         </summary>
         <DetalleLocal local={local} hoy={hoy} />
-      </details>
+      </Desplegable>
       {children}
     </li>
   );

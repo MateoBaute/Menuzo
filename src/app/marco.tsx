@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { textoSobre } from "@/colores";
+import { Marcador } from "./animaciones";
 import styles from "./marco.module.css";
 import { salir } from "./panel/acciones";
 import { BotonTema } from "./tema";
@@ -38,6 +39,7 @@ export function Marco({ apartado, conSesion, colores, accion, children }: Props)
             <nav className={styles.apartados} aria-label="Panel">
               {APARTADOS.map(({ href, nombre, ...otro }) => (
                 <Link key={href} href={href} aria-current={href === apartado ? "true" : undefined}>
+                  {href === apartado && <Marcador grupo="apartados" />}
                   {nombre}
                   {"resto" in otro && <span className={styles.resto}>{otro.resto}</span>}
                 </Link>

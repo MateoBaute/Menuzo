@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Desplegable } from "@/app/animaciones";
 import { Marco } from "@/app/marco";
 import type { Local } from "@/menu";
 import { crearSupabase } from "@/supabase";
@@ -54,7 +55,7 @@ export default async function Datos() {
           <FormularioDatos local={local} />
         </section>
         <div className={`${styles.desplegable} ${styles.colores}`}>
-          <details>
+          <Desplegable>
             <summary>
               <strong>Colores del menú</strong>
               <span>Elegí los de tu local</span>
@@ -65,7 +66,7 @@ export default async function Datos() {
                 Ver mi menú
               </Link>
             </ElegirColores>
-          </details>
+          </Desplegable>
         </div>
       </main>
     </Marco>

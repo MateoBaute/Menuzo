@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { cerrar, Despliegue, Lista, Ventana } from "@/app/animaciones";
 import type { PedidoNuevo, Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import { enlaceWhatsApp } from "@/whatsapp";
@@ -62,14 +63,15 @@ export function Pedido({ local, numero, productos, children }: Props) {
     }
   }, [clave]);
 
-  function guardar(nuevas: Linea[]) {
+  async function guardar(nuevas: Linea[]) {
+    // Primero se va la ventana, así no se la ve vaciarse.
+    if (nuevas.length === 0) await cerrar(dialogo.current);
     setLineas(nuevas);
     try {
       sessionStorage.setItem(clave, JSON.stringify(nuevas));
     } catch {
       // Igual que al leer.
     }
-    if (nuevas.length === 0) dialogo.current?.close();
   }
 
   function cambiar(elegido: Elegido, cantidad: number) {
@@ -112,9 +114,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
       ),
     ].join("\n"),
     `💵 *Total: ${formatearPrecio(total)}*`,
-    ...(aclaracion.trim()
-      ? [`*Aclaraciones*\n${aclaracion.trim().replace(/^/gm, "> ")}`]
-      : []),
+    ...(aclaracion.trim() ? [`*Aclaraciones*\n${aclaracion.trim().replace(/^/gm, "> ")}`] : []),
     entrega === "delivery"
       ? `*Delivery*\n📍 ${direccion.trim()}\n¿El envío tiene costo extra?`
       : "*Retiro en el local*",
@@ -172,54 +172,46 @@ export function Pedido({ local, numero, productos, children }: Props) {
       }}
     >
       {children}
-      {lineas.length > 0 && (
-        <div className={styles.barra}>
-          <VerPedido />
-        </div>
-      )}
-      <dialog
-        ref={dialogo}
-        className={styles.dialogo}
-        aria-labelledby="titulo-pedido"
-        // Tocar afuera lo cierra: ahí el toque cae en el propio dialog y no en su contenido.
-        onClick={(evento) => {
-          if (evento.target === evento.currentTarget) evento.currentTarget.close();
-        }}
-      >
+      <Despliegue abierto={lineas.length > 0} className={styles.barra}>
+        <VerPedido unidades={unidades} total={total} abrir={() => dialogo.current?.showModal()} />
+      </Despliegue>
+      <Ventana ref={dialogo} className={styles.dialogo} aria-labelledby="titulo-pedido">
         <div className={styles.contenido}>
           <div className={styles.titulo}>
             <h2 id="titulo-pedido">Tu pedido</h2>
-            <button type="button" onClick={() => dialogo.current?.close()}>
+            <button type="button" onClick={() => cerrar(dialogo.current)}>
               Seguir eligiendo
             </button>
           </div>
           <ul>
-            {conPrecio.map(({ precio, foto, ...linea }) => (
-              <li key={`${linea.producto} ${linea.opcion}`}>
-                {foto && <Image src={foto} alt="" width={76} height={76} />}
-                <div>
-                  <h3>{linea.nombre}</h3>
-                  {linea.opcion && <p>{linea.opcion}</p>}
-                  <p>
-                    {precio === null
-                      ? "Ya no está disponible"
-                      : formatearPrecio(precio * linea.cantidad)}
-                  </p>
-                </div>
-                {precio === null ? (
-                  <button
-                    type="button"
-                    className={styles.quitar}
-                    aria-label={`Quitar ${titulo(linea)}`}
-                    onClick={() => cambiar(linea, 0)}
-                  >
-                    Quitar
-                  </button>
-                ) : (
-                  <Cantidad {...linea} />
-                )}
-              </li>
-            ))}
+            <Lista>
+              {conPrecio.map(({ precio, foto, ...linea }) => (
+                <li key={`${linea.producto} ${linea.opcion}`}>
+                  {foto && <Image src={foto} alt="" width={76} height={76} />}
+                  <div>
+                    <h3>{linea.nombre}</h3>
+                    {linea.opcion && <p>{linea.opcion}</p>}
+                    <p>
+                      {precio === null
+                        ? "Ya no está disponible"
+                        : formatearPrecio(precio * linea.cantidad)}
+                    </p>
+                  </div>
+                  {precio === null ? (
+                    <button
+                      type="button"
+                      className={styles.quitar}
+                      aria-label={`Quitar ${titulo(linea)}`}
+                      onClick={() => cambiar(linea, 0)}
+                    >
+                      Quitar
+                    </button>
+                  ) : (
+                    <Cantidad {...linea} />
+                  )}
+                </li>
+              ))}
+            </Lista>
           </ul>
           <fieldset
             className={styles.entrega}
@@ -242,12 +234,12 @@ export function Pedido({ local, numero, productos, children }: Props) {
               </label>
             ))}
           </fieldset>
-          {falta === "entrega" && (
+          <Despliegue abierto={falta === "entrega"}>
             <p id="falta-entrega" role="alert" className={styles.error}>
               Elegí si pasás a retirar o si es delivery.
             </p>
-          )}
-          {entrega === "delivery" && (
+          </Despliegue>
+          <Despliegue abierto={entrega === "delivery"}>
             <CampoDireccion
               valor={direccion}
               alCambiar={(nueva) => {
@@ -257,7 +249,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
               falta={falta === "direccion"}
               campo={campoDireccion}
             />
-          )}
+          </Despliegue>
           <label>
             Aclaraciones (opcional)
             <textarea
@@ -270,21 +262,23 @@ export function Pedido({ local, numero, productos, children }: Props) {
           </label>
           <p className={styles.total}>
             <span>Total</span>
-            <span>{formatearPrecio(total)}</span>
+            <span key={total} className="salto">
+              {formatearPrecio(total)}
+            </span>
           </p>
-          {entrega === "delivery" && (
+          <Despliegue abierto={entrega === "delivery"}>
             <p className={styles.envio}>
               No incluye el envío. En el mensaje le preguntamos al local si tiene costo extra.
             </p>
-          )}
+          </Despliegue>
           {disponibles.length > 0 && (
             <>
               <button type="button" className={styles.enviar} onClick={confirmar}>
                 Finalizar y enviar pedido
               </button>
               <p className={styles.ayuda}>
-                Se abre WhatsApp con el pedido escrito. Falta que toques enviar. El local también
-                lo guarda en su panel.
+                Se abre WhatsApp con el pedido escrito. Falta que toques enviar. El local también lo
+                guarda en su panel.
               </p>
             </>
           )}
@@ -292,14 +286,11 @@ export function Pedido({ local, numero, productos, children }: Props) {
             Vaciar pedido
           </button>
         </div>
-      </dialog>
-      <dialog
+      </Ventana>
+      <Ventana
         ref={confirmacion}
         className={styles.confirmacion}
         aria-labelledby="titulo-confirmacion"
-        onClick={(evento) => {
-          if (evento.target === evento.currentTarget) evento.currentTarget.close();
-        }}
       >
         <div>
           <h2 id="titulo-confirmacion">¿Seguro que querés enviar el pedido?</h2>
@@ -310,7 +301,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
               : " y pasás a retirarlo por el local."}
           </p>
           <div>
-            <button type="button" onClick={() => confirmacion.current?.close()}>
+            <button type="button" onClick={() => cerrar(confirmacion.current)}>
               Volver
             </button>
             {/* Es un enlace para que el celular abra WhatsApp sin bloquearlo. */}
@@ -320,29 +311,31 @@ export function Pedido({ local, numero, productos, children }: Props) {
               rel="noreferrer"
               onClick={() => {
                 registrar();
-                confirmacion.current?.close();
+                cerrar(confirmacion.current);
               }}
             >
               Sí, enviar
             </a>
           </div>
         </div>
-      </dialog>
+      </Ventana>
     </ContextoPedido>
   );
 }
 
 const titulo = ({ nombre, opcion }: Elegido) => (opcion ? `${nombre} (${opcion})` : nombre);
 
-/** Abre el pedido y muestra cuánto lleva. No aparece mientras está vacío. */
-export function VerPedido() {
-  const pedido = useContext(ContextoPedido);
-  if (!pedido || pedido.lineas.length === 0) return null;
+/** Abre el pedido y muestra cuánto lleva. */
+function VerPedido({ unidades, total, abrir }: Pick<Contexto, "unidades" | "total" | "abrir">) {
   return (
-    <button type="button" className={styles.ver} onClick={pedido.abrir}>
-      <span className={styles.unidades}>{pedido.unidades}</span>
+    <button type="button" className={styles.ver} onClick={abrir}>
+      <span className={styles.unidades}>
+        <span key={unidades} className="salto">
+          {unidades}
+        </span>
+      </span>
       <span>Ver pedido</span>
-      <strong>{formatearPrecio(pedido.total)}</strong>
+      <strong>{formatearPrecio(total)}</strong>
     </button>
   );
 }
@@ -354,35 +347,38 @@ export function ResumenPedido() {
   return (
     <aside className={styles.resumen} aria-label="Tu pedido">
       <h2>Tu pedido</h2>
-      {pedido.lineas.length === 0 ? (
+      <Despliegue abierto={pedido.lineas.length === 0}>
         <p>Tocá el + de un plato para empezar.</p>
-      ) : (
-        <>
-          <ul>
-            {pedido.lineas.map(({ precio, ...linea }) => (
-              <li key={`${linea.producto} ${linea.opcion}`}>
-                <div>
-                  <h3>{linea.nombre}</h3>
-                  {linea.opcion && <p>{linea.opcion}</p>}
-                  <p>
-                    {precio === null
-                      ? "Ya no está disponible"
-                      : formatearPrecio(precio * linea.cantidad)}
-                  </p>
-                </div>
-                {precio !== null && <Cantidad {...linea} />}
-              </li>
-            ))}
-          </ul>
-          <p className={styles.total}>
-            <span>Total</span>
-            <span>{formatearPrecio(pedido.total)}</span>
-          </p>
-          <button type="button" className={styles.enviar} onClick={pedido.abrir}>
-            Continuar
-          </button>
-        </>
-      )}
+      </Despliegue>
+      <ul>
+        <Lista>
+          {pedido.lineas.map(({ precio, ...linea }) => (
+            <li key={`${linea.producto} ${linea.opcion}`}>
+              <div>
+                <h3>{linea.nombre}</h3>
+                {linea.opcion && <p>{linea.opcion}</p>}
+                <p>
+                  {precio === null
+                    ? "Ya no está disponible"
+                    : formatearPrecio(precio * linea.cantidad)}
+                </p>
+              </div>
+              {precio !== null && <Cantidad {...linea} />}
+            </li>
+          ))}
+        </Lista>
+      </ul>
+      <Despliegue abierto={pedido.lineas.length > 0}>
+        <p className={styles.total}>
+          <span>Total</span>
+          <span key={pedido.total} className="salto">
+            {formatearPrecio(pedido.total)}
+          </span>
+        </p>
+        <button type="button" className={styles.enviar} onClick={pedido.abrir}>
+          Continuar
+        </button>
+      </Despliegue>
     </aside>
   );
 }
@@ -400,8 +396,8 @@ export function Cantidad({ producto, opcion, nombre, corta }: Elegido & { corta?
   const cantidad = pedido.cantidadDe(elegido);
   return (
     <div className={corta ? `${styles.cantidad} ${styles.corta}` : styles.cantidad}>
-      {cantidad > 0 && (
-        <>
+      <div className="pliegue" data-abierto={cantidad > 0}>
+        <div className={styles.menos}>
           <button
             type="button"
             aria-label={`Quitar uno de ${titulo(elegido)}`}
@@ -409,17 +405,33 @@ export function Cantidad({ producto, opcion, nombre, corta }: Elegido & { corta?
           >
             −
           </button>
-          <span aria-live="polite">{cantidad}</span>
-        </>
-      )}
+          <span aria-live="polite">
+            {/* Mientras se cierra sigue el 1, para que no se vea un 0. */}
+            <span key={cantidad} className="salto">
+              {cantidad || 1}
+            </span>
+          </span>
+        </div>
+      </div>
       <button
-        key="sumar"
         type="button"
+        className={cantidad > 0 || corta ? styles.sumar : `${styles.sumar} ${styles.ancho}`}
         aria-label={`Agregar ${titulo(elegido)}`}
         disabled={cantidad >= CANTIDAD_MAXIMA}
         onClick={() => pedido.cambiar(elegido, cantidad + 1)}
       >
-        {cantidad > 0 || corta ? "+" : "Agregar"}
+        {corta ? (
+          "+"
+        ) : (
+          <>
+            <span className="pliegue" data-abierto={cantidad === 0}>
+              <span>Agregar</span>
+            </span>
+            <span className="pliegue" data-abierto={cantidad > 0}>
+              <span>+</span>
+            </span>
+          </>
+        )}
       </button>
     </div>
   );

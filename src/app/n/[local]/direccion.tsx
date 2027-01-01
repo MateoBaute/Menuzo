@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useRef, useState } from "react";
+import { Despliegue } from "@/app/animaciones";
 import { buscarDireccion } from "@/direccion";
 import styles from "./pedido.module.css";
 
@@ -78,11 +79,11 @@ export function CampoDireccion({ valor, alCambiar, falta, campo }: Props) {
           maxLength={150}
         />
       </label>
-      {falta && (
+      <Despliegue abierto={falta}>
         <p id="falta-direccion" role="alert" className={styles.error}>
           Escribí la dirección para el delivery.
         </p>
-      )}
+      </Despliegue>
       <button
         type="button"
         className={styles.ubicacion}
@@ -92,7 +93,11 @@ export function CampoDireccion({ valor, alCambiar, falta, campo }: Props) {
         Usar mi ubicación actual
       </button>
       <p role="status" className={styles.aviso}>
-        {aviso && AVISOS[aviso]}
+        {aviso && (
+          <span key={aviso} className="aparece">
+            {AVISOS[aviso]}
+          </span>
+        )}
       </p>
     </div>
   );

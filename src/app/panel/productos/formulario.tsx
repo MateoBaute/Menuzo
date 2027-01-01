@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
+import { Despliegue, Lista } from "@/app/animaciones";
 import type { Opcion } from "@/menu";
 import { CampoFoto } from "../foto";
 import styles from "../panel.module.css";
@@ -95,34 +96,36 @@ export function FormularioProducto({ accion, categorias, producto }: Props) {
             Según tamaño o cantidad
           </label>
         </div>
-        {varios ? (
-          <>
-            {filas.map((fila, i) => (
-              <div key={fila.clave} className={styles.opcion}>
-                <input
-                  name="opcionNombre"
-                  aria-label={`Nombre de la opción ${i + 1}`}
-                  placeholder="Grande"
-                  defaultValue={fila.nombre}
-                  maxLength={60}
-                  required
-                />
-                <CampoPrecio
-                  name="opcionPrecio"
-                  etiqueta={`Precio de la opción ${i + 1}`}
-                  valor={fila.precio}
-                />
-                <button
-                  type="button"
-                  className={styles.secundario}
-                  aria-label={`Quitar la opción ${i + 1}`}
-                  disabled={filas.length === 1}
-                  onClick={() => setFilas(filas.filter(({ clave }) => clave !== fila.clave))}
-                >
-                  Quitar
-                </button>
-              </div>
-            ))}
+        <div>
+          <Despliegue abierto={varios}>
+            <Lista>
+              {filas.map((fila, i) => (
+                <div key={fila.clave} className={styles.opcion}>
+                  <input
+                    name="opcionNombre"
+                    aria-label={`Nombre de la opción ${i + 1}`}
+                    placeholder="Grande"
+                    defaultValue={fila.nombre}
+                    maxLength={60}
+                    required
+                  />
+                  <CampoPrecio
+                    name="opcionPrecio"
+                    etiqueta={`Precio de la opción ${i + 1}`}
+                    valor={fila.precio}
+                  />
+                  <button
+                    type="button"
+                    className={styles.secundario}
+                    aria-label={`Quitar la opción ${i + 1}`}
+                    disabled={filas.length === 1}
+                    onClick={() => setFilas(filas.filter(({ clave }) => clave !== fila.clave))}
+                  >
+                    Quitar
+                  </button>
+                </div>
+              ))}
+            </Lista>
             <button
               type="button"
               className={styles.secundario}
@@ -132,10 +135,11 @@ export function FormularioProducto({ accion, categorias, producto }: Props) {
             >
               Agregar otra opción
             </button>
-          </>
-        ) : (
-          <CampoPrecio name="precio" etiqueta="Precio" valor={producto?.precio ?? undefined} />
-        )}
+          </Despliegue>
+          <Despliegue abierto={!varios}>
+            <CampoPrecio name="precio" etiqueta="Precio" valor={producto?.precio ?? undefined} />
+          </Despliegue>
+        </div>
       </fieldset>
 
       {estado && (

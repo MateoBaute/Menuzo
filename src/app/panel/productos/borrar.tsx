@@ -16,7 +16,7 @@ export function BorrarProducto({ id, nombre }: { id: string; nombre: string }) {
     );
   }
   return (
-    <div className={styles.confirmar} role="group" aria-label="Confirmar borrado">
+    <div className={`${styles.confirmar} aparece`} role="group" aria-label="Confirmar borrado">
       <p>¿Borrar “{nombre}”? No se puede deshacer.</p>
       <button
         type="button"

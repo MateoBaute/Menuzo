@@ -24,6 +24,17 @@ Después abrí http://localhost:3000.
 
 Toda la web usa el tema del dispositivo hasta que se toca el botón del sol o la luna, y después recuerda lo elegido en ese navegador. Los colores de los dos temas están al principio de `src/app/globals.css`.
 
+## Animaciones
+
+Están hechas con lo que trae el navegador, sin librerías. En `src/app/animaciones.css` están las que se resuelven con CSS, y en `src/app/animaciones.tsx` las que necesitan medir algo o esperar a que termine una salida:
+
+- `Despliegue` y `Lista`: abren y cierran de a poco lo que aparece o se saca
+- `Desplegable`: un `<details>` animado
+- `Ventana` y `cerrar`: una ventana con animación de entrada y de salida
+- `Marcador`: el fondo de lo elegido, que se desliza de una opción a otra
+
+Si el dispositivo tiene activado "Reducir movimiento", los cambios se ven al instante.
+
 ## Panel del dueño
 
 En `/admin`, quien maneja Menuzo ve todos los locales y puede:

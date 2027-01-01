@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fredoka, Nunito_Sans } from "next/font/google";
 import { ponerTema } from "@/tema";
 import "./globals.css";
+import "./animaciones.css";
 
 const fuente = Nunito_Sans({ subsets: ["latin"], variable: "--fuente" });
 const titulos = Fredoka({ subsets: ["latin"], variable: "--fuente-titulos" });

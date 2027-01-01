@@ -37,6 +37,11 @@
   margin-top: 16px;
 }
 
+.accesos a:active,
+.agregar:active {
+  scale: 0.96;
+}
+
 .accesos a {
   display: flex;
   flex-direction: column;
@@ -309,6 +314,7 @@
 
 .opcion,
 .horario {
+  margin-bottom: 12px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 104px;
   gap: 8px;
@@ -325,8 +331,9 @@
   justify-self: start;
 }
 
-.formulario fieldset > .secundario {
-  justify-self: start;
+/* Lo que aparece al elegir otra cosa trae su propia separación, así se cierra sin dejar un hueco. */
+.formulario .propios {
+  padding-top: 20px;
 }
 
 .confirmar {
@@ -429,10 +436,11 @@
   border: solid var(--texto-suave);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
+  transition: transform 0.28s var(--suave), top 0.28s var(--suave);
   content: "";
 }
 
-.desplegable [open] > summary::after {
+.desplegable [open]:not([data-cerrando]) > summary::after {
   top: calc(50% - 2px);
   transform: rotate(225deg);
 }
@@ -454,6 +462,8 @@
   display: flex;
   gap: 6px;
   overflow-x: auto;
+  position: relative;
+  isolation: isolate;
   margin: 20px -20px 0;
   padding: 4px 20px;
   scrollbar-width: none;
@@ -461,6 +471,7 @@
 
 .categorias button {
   flex: none;
+  position: relative;
   min-height: 46px;
   padding: 0 18px;
   border: 0;
@@ -473,9 +484,16 @@
   cursor: pointer;
 }
 
+.categorias button:active {
+  scale: none;
+}
+
 .categorias [aria-current] {
-  background: var(--texto);
   color: var(--fondo);
+}
+
+.categorias [aria-current] > :first-child {
+  background: var(--texto);
 }
 
 .indicacion {
@@ -553,6 +571,7 @@
   inset: 6px 0;
   border-radius: 99px;
   background: var(--borde);
+  transition: background-color 0.25s var(--suave);
   content: "";
 }
 
@@ -564,6 +583,7 @@
   height: 24px;
   border-radius: 50%;
   background: #fff;
+  transition: translate 0.25s var(--suave), background-color 0.25s var(--suave);
   content: "";
 }
 
@@ -572,7 +592,7 @@
 }
 
 .interruptor[aria-checked="true"]::after {
-  left: 26px;
+  translate: 22px 0;
   background: var(--sobre-menuzo);
 }
 
@@ -717,19 +737,6 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ventana,
-  .ventana::backdrop {
-    animation: aparecer 0.15s ease-out;
-  }
-}
-
-@keyframes aparecer {
-  from {
-    opacity: 0;
-  }
-}
-
 /* Elegir los colores del menú. */
 .formulario .combinaciones {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -819,6 +826,11 @@
   color: var(--texto);
   font-size: 14px;
   font-weight: 600;
+}
+
+.muestra,
+.muestra * {
+  transition: background-color 0.25s, color 0.25s;
 }
 
 .muestra > span {

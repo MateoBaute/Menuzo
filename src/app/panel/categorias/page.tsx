@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Desplegable } from "@/app/animaciones";
 import { Marco } from "@/app/marco";
 import { crearSupabase } from "@/supabase";
 import { buscarColores } from "../colores";
@@ -50,7 +51,7 @@ export default async function Categorias() {
                   const cantidad = categoria.productos[0]?.count ?? 0;
                   return (
                     <li key={categoria.id} className={styles.desplegable}>
-                      <details>
+                      <Desplegable>
                         <summary>
                           <strong>{categoria.nombre}</strong>
                           <span>{cantidad === 1 ? "1 producto" : `${cantidad} productos`}</span>
@@ -61,7 +62,7 @@ export default async function Categorias() {
                         ) : (
                           <p>Para borrarla, primero mové o borrá sus productos.</p>
                         )}
-                      </details>
+                      </Desplegable>
                     </li>
                   );
                 })}

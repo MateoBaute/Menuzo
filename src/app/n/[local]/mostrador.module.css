@@ -14,15 +14,19 @@
 
 .costado ul {
   display: grid;
+  position: relative;
+  isolation: isolate;
   gap: 4px;
   max-height: 100dvh;
   overflow-y: auto;
   padding: 8px 0 100px;
+  scroll-behavior: smooth;
   scrollbar-width: none;
 }
 
 .costado a {
   display: flex;
+  position: relative;
   flex-direction: column;
   align-items: center;
   gap: 5px;
@@ -34,7 +38,7 @@
   text-align: center;
 }
 
-.costado a span {
+.costado img + span {
   max-width: 100%;
   overflow-wrap: break-word;
   hyphens: auto;
@@ -45,8 +49,11 @@
 }
 
 .costado a[aria-current] {
-  background: var(--segundo);
   color: var(--sobre-segundo);
+}
+
+.costado a[aria-current] > :first-child {
+  background: var(--segundo);
 }
 
 .costado img {
@@ -92,6 +99,16 @@
   padding: 8px 8px 14px;
   border-radius: 24px;
   background: var(--superficie);
+  transition: scale 0.22s var(--suave);
+}
+
+/* El botón del nombre cubre todo el cuadro: se hunde el cuadro entero y no el nombre. */
+.cuadro:has(h3 button:active) {
+  scale: 0.97;
+}
+
+.cuadro h3 button:active {
+  scale: none;
 }
 
 .foto {
@@ -198,6 +215,8 @@
 }
 
 .ficha {
+  --desde: translateY(100%);
+  --opacidad: 1;
   width: 100%;
   max-width: 520px;
   max-height: 92dvh;
@@ -257,7 +276,7 @@
   line-height: 1.25;
 }
 
-.contenido li span,
+.contenido li > div:first-child > span,
 .contenido li strong {
   display: block;
 }
@@ -279,6 +298,8 @@
 
 @media (min-width: 560px) {
   .ficha {
+    --desde: translateY(24px) scale(0.96);
+    --opacidad: 0;
     margin: auto;
     border-radius: 32px;
   }
@@ -308,7 +329,7 @@
     flex: none;
   }
 
-  .costado a span {
+  .costado img + span {
     min-width: 0;
   }
 
@@ -334,20 +355,13 @@
 }
 
 @media (hover: hover) {
-  .costado a:hover {
+  .costado a:hover:not([aria-current]) {
     background: var(--superficie);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ficha[open] {
-    animation: subir 0.2s ease-out;
-  }
-}
-
-@keyframes subir {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
+@media (prefers-reduced-motion: reduce) {
+  .costado ul {
+    scroll-behavior: auto;
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, startTransition, useActionState, useState } from "react";
+import { Despliegue } from "@/app/animaciones";
 import temas from "@/app/colores.module.css";
 import { COMBINACIONES, variablesDeColores } from "@/colores";
 import type { EstadoColores } from "./colores";
@@ -52,54 +53,56 @@ export function ElegirColores({ local, accion, children }: Props) {
         startTransition(() => enviar(datos));
       }}
     >
-      <fieldset className={styles.combinaciones} aria-label="Combinación de colores">
-        {COMBINACIONES.map(({ nombre, ...par }) => (
-          <label key={nombre}>
+      <div>
+        <fieldset className={styles.combinaciones} aria-label="Combinación de colores">
+          {COMBINACIONES.map(({ nombre, ...par }) => (
+            <label key={nombre}>
+              <input
+                type="radio"
+                name="combinacion"
+                checked={elegida === nombre}
+                onChange={() => {
+                  setElegida(nombre);
+                  setColores(par);
+                }}
+              />
+              <Par {...par} />
+              {nombre}
+            </label>
+          ))}
+          <label className={styles.propia}>
             <input
               type="radio"
               name="combinacion"
-              checked={elegida === nombre}
-              onChange={() => {
-                setElegida(nombre);
-                setColores(par);
-              }}
+              checked={elegida === PROPIA}
+              onChange={() => setElegida(PROPIA)}
             />
-            <Par {...par} />
-            {nombre}
+            <Par {...colores} />
+            {PROPIA}
           </label>
-        ))}
-        <label className={styles.propia}>
-          <input
-            type="radio"
-            name="combinacion"
-            checked={elegida === PROPIA}
-            onChange={() => setElegida(PROPIA)}
-          />
-          <Par {...colores} />
-          {PROPIA}
-        </label>
-      </fieldset>
+        </fieldset>
 
-      {elegida === PROPIA && (
-        <div className={styles.propios}>
-          <label>
-            Color principal
-            <input
-              type="color"
-              value={principal}
-              onChange={(evento) => setColores({ ...colores, principal: evento.target.value })}
-            />
-          </label>
-          <label>
-            Segundo color
-            <input
-              type="color"
-              value={acento}
-              onChange={(evento) => setColores({ ...colores, acento: evento.target.value })}
-            />
-          </label>
-        </div>
-      )}
+        <Despliegue abierto={elegida === PROPIA}>
+          <div className={styles.propios}>
+            <label>
+              Color principal
+              <input
+                type="color"
+                value={principal}
+                onChange={(evento) => setColores({ ...colores, principal: evento.target.value })}
+              />
+            </label>
+            <label>
+              Segundo color
+              <input
+                type="color"
+                value={acento}
+                onChange={(evento) => setColores({ ...colores, acento: evento.target.value })}
+              />
+            </label>
+          </div>
+        </Despliegue>
+      </div>
       <input type="hidden" name="principal" value={principal} />
       <input type="hidden" name="acento" value={acento} />
 

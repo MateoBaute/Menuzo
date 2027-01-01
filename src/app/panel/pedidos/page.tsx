@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AlDia } from "@/app/al-dia";
+import { Desplegable } from "@/app/animaciones";
 import { Marco } from "@/app/marco";
 import { formatearMomento } from "@/fechas";
 import { formatearPrecio } from "@/precio";
@@ -75,7 +76,7 @@ function FichaPedido({ pedido }: { pedido: Pedido }) {
   const { creado_en, entrega, direccion, aclaracion, lineas, total } = pedido;
   const unidades = lineas.reduce((suma, { cantidad }) => suma + cantidad, 0);
   return (
-    <details>
+    <Desplegable>
       <summary>
         <strong>{formatearMomento(creado_en)}</strong>
         <span>
@@ -109,6 +110,6 @@ function FichaPedido({ pedido }: { pedido: Pedido }) {
         <dt>Aclaraciones</dt>
         <dd>{aclaracion ?? "Sin aclaraciones."}</dd>
       </dl>
-    </details>
+    </Desplegable>
   );
 }

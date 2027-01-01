@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { cerrar, Marcador, Ventana } from "@/app/animaciones";
 import type { Categoria, Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import styles from "./mostrador.module.css";
@@ -49,19 +50,11 @@ export function Mostrador({ categorias, children }: Props) {
         {children}
       </div>
       <ResumenPedido />
-      <dialog
-        ref={ficha}
-        className={styles.ficha}
-        aria-label={producto?.nombre}
-        // Tocar afuera la cierra: ahí el toque cae en el propio dialog y no en su contenido.
-        onClick={(evento) => {
-          if (evento.target === evento.currentTarget) evento.currentTarget.close();
-        }}
-      >
+      <Ventana ref={ficha} className={styles.ficha} aria-label={producto?.nombre}>
         {producto && (
-          <Ficha key={producto.id} producto={producto} cerrar={() => ficha.current?.close()} />
+          <Ficha key={producto.id} producto={producto} cerrar={() => cerrar(ficha.current)} />
         )}
-      </dialog>
+      </Ventana>
     </div>
   );
 }
@@ -78,7 +71,8 @@ function Costado({ categorias }: { categorias: Categoria[] }) {
       const pasaron = secciones.filter((seccion) => seccion.getBoundingClientRect().top <= BORDE);
       // Al llegar al final, la última puede ser muy corta para subir hasta el borde.
       const alFinal = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
-      const vista = alFinal && window.scrollY > 0 ? secciones.at(-1) : (pasaron.at(-1) ?? secciones[0]);
+      const vista =
+        alFinal && window.scrollY > 0 ? secciones.at(-1) : (pasaron.at(-1) ?? secciones[0]);
       if (vista) setActual(vista.id);
     };
     revisar();
@@ -101,6 +95,7 @@ function Costado({ categorias }: { categorias: Categoria[] }) {
         {categorias.map(({ id, nombre, productos }) => (
           <li key={id}>
             <a href={`#${id}`} aria-current={id === actual ? "true" : undefined}>
+              {id === actual && <Marcador grupo="categorias-del-menu" />}
               <Image src={productos[0].foto} alt="" width={56} height={56} />
               <span>{nombre}</span>
             </a>
@@ -124,13 +119,7 @@ function Cuadro({ producto, abrir }: { producto: Producto; abrir: () => void }) 
   return (
     <li className={agotado ? `${styles.cuadro} ${styles.agotado}` : styles.cuadro}>
       <div className={styles.foto}>
-        <Image
-          src={foto}
-          alt=""
-          width={480}
-          height={480}
-          sizes="(min-width: 700px) 260px, 40vw"
-        />
+        <Image src={foto} alt="" width={480} height={480} sizes="(min-width: 700px) 260px, 40vw" />
         {agotado && <p>Agotado</p>}
       </div>
       <h3>
@@ -144,7 +133,9 @@ function Cuadro({ producto, abrir }: { producto: Producto; abrir: () => void }) 
         <div className={styles.sumar}>
           {opciones ? (
             <button type="button" aria-label={`Elegir ${nombre}`} onClick={abrir}>
-              {pedidas > 0 ? pedidas : "+"}
+              <span key={pedidas} className={pedidas > 0 ? "salto" : undefined}>
+                {pedidas > 0 ? pedidas : "+"}
+              </span>
             </button>
           ) : (
             <Cantidad producto={id} opcion={null} nombre={nombre} corta />
@@ -167,7 +158,13 @@ function Ficha({ producto, cerrar }: { producto: Producto; cerrar: () => void })
   return (
     <div className={agotado ? `${styles.contenido} ${styles.agotado}` : styles.contenido}>
       <div className={styles.foto}>
-        <Image src={foto} alt="" width={1000} height={1000} sizes="(min-width: 560px) 520px, 100vw" />
+        <Image
+          src={foto}
+          alt=""
+          width={1000}
+          height={1000}
+          sizes="(min-width: 560px) 520px, 100vw"
+        />
         {agotado && <p>Agotado por hoy</p>}
       </div>
       <h2>{nombre}</h2>
