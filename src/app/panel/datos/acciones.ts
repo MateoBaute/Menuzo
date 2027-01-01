@@ -91,13 +91,33 @@ export async function comprobarCodigo(
 
 export type EstadoTelefono = { error: string } | null;
 
-export async function pedirVerificacion(_anterior: EstadoTelefono): Promise<EstadoTelefono> {
-  const supabase = await crearSupabase();
-  const { error } = await supabase.rpc("pedir_verificacion_telefono");
-  if (error) {
-    console.error("No se pudo pedir la verificación del teléfono:", error);
-    return { error: "Algo falló. Probá de nuevo." };
-  }
+/** La clave pública del captcha que hay que resolver antes de pedir el SMS. */
+export async function prepararSms(): Promise<{ error: string } | { captcha: string }> {
+  const respuesta = await llamarFuncion<{ captcha: string }>("verificar-telefono", {
+    accion: "preparar",
+  });
+  return "error" in respuesta ? respuesta : respuesta.datos;
+}
+
+export async function enviarSms(
+  _anterior: EstadoTelefono,
+  captcha: string,
+): Promise<EstadoTelefono> {
+  const respuesta = await llamarFuncion("verificar-telefono", { accion: "enviar", captcha });
+  if ("error" in respuesta) return respuesta;
+  refrescar();
+  return null;
+}
+
+export async function comprobarSms(
+  _anterior: EstadoTelefono,
+  datos: FormData,
+): Promise<EstadoTelefono> {
+  const codigo = String(datos.get("codigo") ?? "").replace(/\s/g, "");
+  if (!/^\d{6}$/.test(codigo)) return { error: "El código tiene 6 números." };
+
+  const respuesta = await llamarFuncion("verificar-telefono", { accion: "comprobar", codigo });
+  if ("error" in respuesta) return respuesta;
   refrescar();
   return null;
 }

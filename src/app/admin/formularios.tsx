@@ -253,7 +253,7 @@ export function ReactivarLocal({ local_id }: { local_id: string }) {
   );
 }
 
-export function Aviso({ estado }: { estado: Estado }) {
+function Aviso({ estado }: { estado: Estado }) {
   if (estado?.error) {
     return (
       <p role="alert" className={styles.error}>

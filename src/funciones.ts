@@ -3,7 +3,7 @@ import { crearSupabase } from "./supabase";
 
 /** Llama a una función de Supabase con la sesión de quien hace el pedido. */
 export async function llamarFuncion<T>(
-  nombre: "accesos" | "verificar-mail",
+  nombre: "accesos" | "verificar-mail" | "verificar-telefono",
   cuerpo: Record<string, unknown>,
 ): Promise<{ datos: T } | { error: string }> {
   const supabase = await crearSupabase();

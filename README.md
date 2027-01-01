@@ -65,9 +65,11 @@ Para usar otro servicio, como Resend, también se cargan `SMTP_SERVIDOR` y `SMTP
 
 ### Verificar el teléfono
 
-También en "Datos del local", el administrador pide un código y lo manda por WhatsApp desde el número que recibe los pedidos. En `/admin`, quien maneja Menuzo abre el chat de ese número y, si está el mensaje con el código, lo aprueba. No usa SMS ni servicios pagos. Es optativo, y si el local cambia el número hay que verificarlo de nuevo.
+También en "Datos del local", el administrador pide un código, que le llega por SMS al número que recibe los pedidos, y lo escribe ahí. Es optativo, funciona solo con celulares uruguayos, y si el local cambia el número hay que verificarlo de nuevo.
 
-El número que recibe los códigos se carga en `/admin`, en "Tu WhatsApp". Hasta entonces los locales no ven la opción de verificar.
+Los SMS los manda Google (Firebase Authentication) a través de la función `supabase/functions/verificar-telefono`. El código vence en 10 minutos y se puede probar 5 veces. Google no cobra los primeros 10 SMS de cada día y exige una cuenta de facturación. Para no pagar nunca, la función `reservar_sms` de la base deja mandar 10 cada 24 horas entre todos los locales, y 3 por local.
+
+En Firebase, Authentication tiene que tener activado "Teléfono", la región de SMS limitada a Uruguay y el dominio del sitio en "Dominios autorizados". La clave de API web se carga en Supabase, en Edge Functions > Secrets, como `FIREBASE_CLAVE`. No va en el código: quien la tenga podría pedir SMS sin pasar por el tope.
 
 ## Pedidos por WhatsApp
 

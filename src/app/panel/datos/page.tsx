@@ -15,7 +15,7 @@ export default async function Datos() {
   const { data: sesion } = await supabase.auth.getClaims();
   if (!sesion) redirect("/panel/entrar");
 
-  const [{ data: local, error }, verificacion, deTelefono, menuzo] = await Promise.all([
+  const [{ data: local, error }, verificacion, deTelefono] = await Promise.all([
     supabase
       .from("locales")
       .select("nombre, descripcion, direccion, telefono, logo, horarios")
@@ -25,23 +25,25 @@ export default async function Datos() {
         { merge: false }
       >(),
     supabase.from("verificaciones_mail").select("email, vence_en, verificado_en").maybeSingle(),
-    supabase.from("verificaciones_telefono").select("codigo, verificado_en").maybeSingle(),
-    supabase.rpc("whatsapp_de_menuzo"),
+    supabase
+      .from("verificaciones_telefono")
+      .select("telefono, vence_en, verificado_en")
+      .maybeSingle(),
   ]);
   if (error) throw error;
   if (!local) redirect("/panel");
   // Si esto falla, los datos del local se tienen que poder cambiar igual.
   if (verificacion.error) console.error("No se pudo leer la verificación:", verificacion.error);
-  const errorTelefono = deTelefono.error ?? menuzo.error;
-  if (errorTelefono) console.error("No se pudo leer la verificación del teléfono:", errorTelefono);
-
-  // Sin el número de Menuzo no hay a quién mandarle el código.
-  const destino = numeroWhatsApp(menuzo.data);
-  const telefonoVerificado = Boolean(deTelefono.data?.verificado_en);
+  if (deTelefono.error) console.error("No se pudo leer la verificación:", deTelefono.error);
 
   const email = sesion.claims.email;
   // Si cambió de mail, lo que verificó antes no cuenta.
   const suya = verificacion.data?.email === email ? verificacion.data : null;
+
+  // Los SMS van solo a celulares uruguayos.
+  const numero = numeroWhatsApp(local.telefono);
+  const verificable = numero?.startsWith("5989") && !deTelefono.error;
+  const delTelefono = deTelefono.data?.telefono === `+${numero}` ? deTelefono.data : null;
 
   return (
     <main className={styles.pagina}>
@@ -56,21 +58,14 @@ export default async function Datos() {
           />
         </section>
       )}
-      {!errorTelefono && numeroWhatsApp(local.telefono) && (telefonoVerificado || destino) && (
+      {verificable && (
         <section className={styles.categoria}>
           <h2>Tu WhatsApp</h2>
-          {telefonoVerificado || !destino ? (
-            <p className={styles.mail} role="status">
-              {local.telefono} <strong className={styles.verificado}>✓ Verificado</strong>
-            </p>
-          ) : (
-            <VerificarTelefono
-              local={local.nombre}
-              telefono={local.telefono ?? ""}
-              destino={destino}
-              codigo={deTelefono.data?.codigo}
-            />
-          )}
+          <VerificarTelefono
+            telefono={local.telefono ?? ""}
+            verificado={Boolean(delTelefono?.verificado_en)}
+            pendiente={delTelefono !== null && Date.parse(delTelefono.vence_en) > Date.now()}
+          />
         </section>
       )}
       <section className={styles.categoria}>
