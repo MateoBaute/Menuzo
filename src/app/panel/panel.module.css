@@ -862,3 +862,41 @@
   color: var(--bien);
   font-weight: 600;
 }
+
+.desplegable.colores {
+  margin-top: 36px;
+}
+
+/* Una franja baja que resalta sin ocupar lugar: verificar el mail es opcional. */
+.desplegable.verificar {
+  overflow: hidden;
+  margin-top: 16px;
+  border-radius: 22px;
+}
+
+.verificar summary {
+  min-height: 44px;
+  margin: 0 -18px;
+  padding: 8px 48px 8px 18px;
+  background: #ffc93c;
+  color: #3a0f09;
+}
+
+.verificar summary:focus-visible {
+  outline-color: #3a0f09;
+  outline-offset: -4px;
+}
+
+.verificar summary::after {
+  right: 22px;
+  border-color: currentColor;
+}
+
+.verificar summary strong {
+  font-size: 15px;
+}
+
+.verificar summary span {
+  color: inherit;
+  font-size: 14px;
+}

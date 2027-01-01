@@ -40,29 +40,30 @@ export default async function Datos() {
       <main className={`${styles.pagina} ${styles.angosta}`}>
         <h1>Datos del local</h1>
         {email && !verificacion.error && (
-          <section className={styles.categoria}>
-            <h2>Tu mail</h2>
-            <VerificarMail
-              email={email}
-              verificado={Boolean(suya?.verificado_en)}
-              pendiente={suya !== null && Date.parse(suya.vence_en) > Date.now()}
-            />
-          </section>
-        )}
-        <section className={styles.categoria}>
-          <h2>Colores del menú</h2>
-          <p>Elegí una combinación o armá la tuya con dos colores.</p>
-          <FormularioColores
-            ruta={local.ruta}
-            principal={local.color_principal}
-            acento={local.color_acento}
+          <VerificarMail
+            email={email}
+            verificado={Boolean(suya?.verificado_en)}
+            pendiente={suya !== null && Date.parse(suya.vence_en) > Date.now()}
           />
-        </section>
+        )}
         <section className={styles.categoria}>
           <h2>Datos del menú</h2>
           <p>Es lo que ven tus clientes arriba y abajo del menú.</p>
           <FormularioDatos local={local} />
         </section>
+        <div className={`${styles.desplegable} ${styles.colores}`}>
+          <details>
+            <summary>
+              <strong>Colores del menú</strong>
+              <span>Elegí los de tu local</span>
+            </summary>
+            <FormularioColores
+              ruta={local.ruta}
+              principal={local.color_principal}
+              acento={local.color_acento}
+            />
+          </details>
+        </div>
       </main>
     </Marco>
   );

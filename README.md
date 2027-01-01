@@ -56,11 +56,11 @@ En `/panel` entra el administrador de cada local con su email y contraseña, y m
 
 ### Colores del menú
 
-En "Datos del local", el administrador elige una combinación o dos colores propios. El principal tiñe el fondo del menú y pinta los botones en el tema claro; el segundo marca la categoría que se está mirando y pinta los botones en el tema oscuro. Si un color casi no se distingue del fondo, el menú lo oscurece o lo aclara un poco, y el texto de los botones pasa solo a blanco o negro. Las combinaciones están en `src/colores.ts`. Si el local no tiene logo, se muestra su inicial sobre el color principal.
+Abajo de todo en "Datos del local", el administrador elige una combinación o dos colores propios. El principal tiñe el fondo del menú y pinta los botones en el tema claro; el segundo marca la categoría que se está mirando y pinta los botones en el tema oscuro. Si un color casi no se distingue del fondo, el menú lo oscurece o lo aclara un poco, y el texto de los botones pasa solo a blanco o negro. Las combinaciones están en `src/colores.ts`. Si el local no tiene logo, se muestra su inicial sobre el color principal.
 
 ### Verificar el mail
 
-En "Datos del local", el administrador pide un código de 6 números, que le llega al mail con el que entra, y lo escribe ahí. El código vence en 15 minutos, se puede probar 5 veces y se pueden pedir 5 por día. Quién verificó queda en la tabla `verificaciones_mail`.
+Es opcional. En "Datos del local", el administrador abre "Verificar tu mail" y pide un código de 6 números, que le llega al mail con el que entra, y lo escribe ahí. El código vence en 15 minutos, se puede probar 5 veces y se pueden pedir 5 por día. Quién verificó queda en la tabla `verificaciones_mail`.
 
 Los mails los manda la función `supabase/functions/verificar-mail`. La cuenta se configura en Supabase, en Edge Functions > Secrets, y nunca en el código:
 
