@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { Horario, Local } from "@/menu";
+import { NUMERO_INVALIDO, numeroWhatsApp } from "@/whatsapp";
 import { CampoFoto } from "../foto";
 import styles from "../panel.module.css";
 import { guardarDatos } from "./acciones";
@@ -15,6 +16,11 @@ type Props = {
 };
 
 type Fila = Partial<Horario> & { clave: number };
+
+/** Hace que el navegador marque el campo si el número no sirve. Si está vacío, lo marca "required". */
+function revisarNumero(campo: HTMLInputElement | null) {
+  campo?.setCustomValidity(campo.value && !numeroWhatsApp(campo.value) ? NUMERO_INVALIDO : "");
+}
 
 export function FormularioDatos({ local }: Props) {
   const [estado, enviar, enviando] = useActionState(guardarDatos, null);
@@ -57,18 +63,21 @@ export function FormularioDatos({ local }: Props) {
         Dirección (opcional)
         <input name="direccion" defaultValue={local.direccion} maxLength={150} />
       </label>
-      <label>
-        Celular con WhatsApp (opcional)
+      <label id="whatsapp">
+        Celular con WhatsApp
         <input
+          ref={revisarNumero}
+          onInput={(evento) => revisarNumero(evento.currentTarget)}
           name="telefono"
           type="tel"
           placeholder="099 123 456"
           defaultValue={local.telefono ?? ""}
           maxLength={40}
+          required
           aria-describedby="ayuda-telefono"
         />
         <small id="ayuda-telefono" className={styles.nota}>
-          A este número te llegan los pedidos del menú, y también se muestra a tus clientes.
+          Es obligatorio: a este número te llegan los pedidos. También lo ven tus clientes en el menú.
         </small>
       </label>
 
