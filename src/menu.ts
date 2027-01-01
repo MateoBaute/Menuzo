@@ -86,3 +86,24 @@ export async function buscarCategorias(local_id: string) {
   if (error) throw error;
   return data.filter(({ productos }) => productos.length > 0);
 }
+
+/** Lo que manda el navegador del cliente. Lo revisa la base, que pone los nombres y precios. */
+export type PedidoNuevo = {
+  id: string;
+  local: string;
+  lineas: { producto: string; opcion: string | null; cantidad: number }[];
+  entrega: "retiro" | "delivery";
+  direccion: string;
+  aclaracion: string;
+};
+
+export function guardarPedido(pedido: PedidoNuevo) {
+  return supabase.rpc("crear_pedido", {
+    p_id: pedido.id,
+    p_local: pedido.local,
+    p_lineas: pedido.lineas,
+    p_entrega: pedido.entrega,
+    p_direccion: pedido.direccion,
+    p_aclaracion: pedido.aclaracion,
+  });
+}

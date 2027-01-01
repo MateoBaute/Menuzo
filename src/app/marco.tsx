@@ -9,13 +9,14 @@ import { Tinte } from "./tinte";
 
 const APARTADOS = [
   { href: "/panel", nombre: "Productos" },
+  { href: "/panel/pedidos", nombre: "Pedidos" },
   { href: "/panel/categorias", nombre: "Categorías" },
-  { href: "/panel/datos", nombre: "Datos del local" },
-];
+  { href: "/panel/datos", nombre: "Datos", resto: " del local" },
+] as const;
 
 type Props = {
   /** El apartado del panel del local en el que se está. Sin esto no se muestran los apartados. */
-  apartado?: "/panel" | "/panel/categorias" | "/panel/datos";
+  apartado?: (typeof APARTADOS)[number]["href"];
   conSesion?: boolean;
   /** Para usar los colores de un local. Sin esto van los de Menuzo. */
   colores?: { color_principal: string; color_acento: string } | null;
@@ -35,9 +36,10 @@ export function Marco({ apartado, conSesion, colores, accion, children }: Props)
           </Link>
           {apartado && (
             <nav className={styles.apartados} aria-label="Panel">
-              {APARTADOS.map(({ href, nombre }) => (
+              {APARTADOS.map(({ href, nombre, ...otro }) => (
                 <Link key={href} href={href} aria-current={href === apartado ? "true" : undefined}>
                   {nombre}
+                  {"resto" in otro && <span className={styles.resto}>{otro.resto}</span>}
                 </Link>
               ))}
             </nav>

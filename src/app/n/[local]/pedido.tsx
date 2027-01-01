@@ -2,13 +2,16 @@
 
 import Image from "next/image";
 import { createContext, type MouseEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
-import type { Producto } from "@/menu";
+import type { PedidoNuevo, Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import { enlaceWhatsApp } from "@/whatsapp";
 import { CampoDireccion } from "./direccion";
 import styles from "./pedido.module.css";
 
 const CANTIDAD_MAXIMA = 99;
+
+/** Si el mismo pedido se manda de nuevo antes de esto, es un reintento y no otro pedido. */
+const REINTENTO = 10 * 60 * 1000;
 
 /** Lo que eligió el cliente. El precio no se guarda: siempre sale del menú actual. */
 type Linea = { producto: string; opcion: string | null; nombre: string; cantidad: number };
@@ -112,15 +115,41 @@ export function Pedido({ local, numero, productos, children }: Props) {
       : "Paso a retirarlo por el local.",
   ].join("\n\n");
 
-  /** Frena el envío si falta un dato y lleva al cliente a completarlo. */
-  function revisar(evento: MouseEvent) {
+  /** Deja el pedido en el panel del local. Si falla, el de WhatsApp sale igual. */
+  function registrar(entrega: Entrega) {
+    const ahora = Date.now();
+    let id: string = crypto.randomUUID();
+    try {
+      const claveEnviado = `enviado-${local.id}`;
+      const enviado = JSON.parse(sessionStorage.getItem(claveEnviado) ?? "null");
+      if (enviado?.mensaje === mensaje && ahora - enviado.momento < REINTENTO) id = enviado.id;
+      else sessionStorage.setItem(claveEnviado, JSON.stringify({ id, mensaje, momento: ahora }));
+    } catch {
+      // Sin acceso al almacenamiento, un reintento se guarda como otro pedido.
+    }
+    const pedido: PedidoNuevo = {
+      id,
+      local: local.id,
+      lineas: disponibles.map(({ producto, opcion, cantidad }) => ({ producto, opcion, cantidad })),
+      entrega,
+      direccion,
+      aclaracion,
+    };
+    // keepalive: termina de salir aunque el celular pase a WhatsApp.
+    fetch("/pedidos", { method: "POST", body: JSON.stringify(pedido), keepalive: true }).catch(
+      () => {},
+    );
+  }
+
+  /** Guarda el pedido o, si falta un dato, frena el envío y lleva al cliente a completarlo. */
+  function enviar(evento: MouseEvent) {
     const dato = !entrega
       ? "entrega"
       : entrega === "delivery" && !direccion.trim()
         ? "direccion"
         : null;
     setFalta(dato);
-    if (!dato) return;
+    if (entrega && !dato) return registrar(entrega);
     evento.preventDefault();
     (dato === "entrega" ? campoEntrega : campoDireccion).current?.focus();
   }
@@ -249,12 +278,13 @@ export function Pedido({ local, numero, productos, children }: Props) {
                 href={enlaceWhatsApp(numero, mensaje)}
                 target="_blank"
                 rel="noreferrer"
-                onClick={revisar}
+                onClick={enviar}
               >
                 Finalizar y enviar pedido
               </a>
               <p className={styles.ayuda}>
-                Se abre WhatsApp con el pedido escrito. Falta que toques enviar.
+                Se abre WhatsApp con el pedido escrito. Falta que toques enviar. El local también
+                lo guarda en su panel.
               </p>
             </>
           )}

@@ -3,8 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Trae los últimos cambios si el menú ya estaba abierto y se vuelve a él. */
-export function AlDia() {
+type Props = {
+  /** Cada cuántos segundos buscar cambios mientras la página está a la vista. */
+  cada?: number;
+};
+
+/** Trae los últimos cambios si la página ya estaba abierta y se vuelve a ella. */
+export function AlDia({ cada }: Props) {
   const router = useRouter();
 
   useEffect(() => {
@@ -17,11 +22,13 @@ export function AlDia() {
     };
     document.addEventListener("visibilitychange", alVolver);
     window.addEventListener("pageshow", alRestaurar);
+    const reloj = cada ? setInterval(alVolver, cada * 1000) : undefined;
     return () => {
+      clearInterval(reloj);
       document.removeEventListener("visibilitychange", alVolver);
       window.removeEventListener("pageshow", alRestaurar);
     };
-  }, [router]);
+  }, [router, cada]);
 
   return null;
 }
