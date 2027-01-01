@@ -31,6 +31,8 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
   } as CSSProperties;
 
   const numero = numeroWhatsApp(local.telefono);
+  // Sin un número de WhatsApp no hay a dónde mandar pedidos: el menú solo se mira.
+  const recibePedidos = numero !== null || local.ejemplo;
 
   const contenido = (
     <>
@@ -54,6 +56,11 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
       <main className={styles.contenido}>
         {categorias.length === 0 && (
           <p className={styles.vacio}>Este local todavía está armando su menú.</p>
+        )}
+        {categorias.length > 0 && !recibePedidos && (
+          <p className={styles.sinPedidos}>
+            Este local todavía no recibe pedidos por WhatsApp. Podés mirar el menú.
+          </p>
         )}
         {categorias.map((categoria) => (
           <section key={categoria.id} id={categoria.id} className={styles.categoria}>
@@ -90,7 +97,7 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
   return (
     <div style={colores}>
       <AlDia />
-      {numero || local.ejemplo ? (
+      {recibePedidos ? (
         <Pedido
           local={{ id: local.id, nombre: local.nombre }}
           numero={numero}
@@ -107,7 +114,6 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
           {contenido}
         </Pedido>
       ) : (
-        // Sin un número de WhatsApp no hay a dónde mandar pedidos: el menú solo se mira.
         contenido
       )}
     </div>

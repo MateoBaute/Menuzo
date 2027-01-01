@@ -204,6 +204,15 @@
   object-fit: contain;
 }
 
+.sinPedidos {
+  margin-top: 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+
 .vacio {
   padding: 32px 0;
 }
