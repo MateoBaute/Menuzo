@@ -977,3 +977,8 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+.formulario.porFecha {
+  max-width: 260px;
+  margin-top: 12px;
+}
