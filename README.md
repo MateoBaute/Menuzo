@@ -50,11 +50,13 @@ where user_id = (select id from auth.users where email = 'tu@email.com');
 
 Lo que se hace desde este panel pasa por la función `supabase/functions/accesos`, que corre en Supabase y rechaza a quien no escribió el código.
 
-Los colores se cambian en la tabla `locales`: el principal es el de los botones del menú en el tema claro y conviene oscuro, y el de acento es el de los botones en el tema oscuro y conviene claro. Si el local no tiene logo, se muestra su inicial sobre el color principal. Los cambios se ven la próxima vez que se abre el menú.
-
 ## Panel de los locales
 
 En `/panel` entra el administrador de cada local con su email y contraseña, y maneja sus productos, categorías y datos. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Las fotos y los logos se guardan en Supabase Storage, en `fotos`.
+
+### Colores del menú
+
+En "Datos del local", el administrador elige una combinación o dos colores propios. El principal tiñe el fondo del menú y pinta los botones en el tema claro; el segundo marca la categoría que se está mirando y pinta los botones en el tema oscuro. Si un color casi no se distingue del fondo, el menú lo oscurece o lo aclara un poco, y el texto de los botones pasa solo a blanco o negro. Las combinaciones están en `src/colores.ts`. Si el local no tiene logo, se muestra su inicial sobre el color principal.
 
 ### Verificar el mail
 

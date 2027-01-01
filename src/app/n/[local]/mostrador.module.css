@@ -44,8 +44,9 @@
   outline-offset: -3px;
 }
 
-.costado [aria-current] {
-  background: var(--superficie);
+.costado a[aria-current] {
+  background: var(--segundo);
+  color: var(--sobre-segundo);
 }
 
 .costado img {

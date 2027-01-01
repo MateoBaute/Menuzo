@@ -1,0 +1,31 @@
+/* Todo el menú se tiñe con los colores del local. Los calcula variablesDeColores, en src/colores.ts.
+   "menu" sigue el tema de la web; "claro" y "oscuro" muestran siempre el mismo. */
+.menu,
+.claro {
+  --marca: var(--marca-claro);
+  --sobre-marca: var(--sobre-marca-claro);
+  --segundo: var(--segundo-claro);
+  --sobre-segundo: var(--sobre-segundo-claro);
+  --fondo: color-mix(in srgb, var(--principal) 13%, #fff);
+  --superficie: #fff;
+  --superficie-fuerte: color-mix(in srgb, var(--principal) 22%, #fff);
+  --linea: color-mix(in srgb, var(--principal) 20%, #fff);
+  --borde: color-mix(in srgb, var(--principal) 35%, #777);
+  --texto: color-mix(in srgb, var(--principal) 22%, #0c0605);
+  --texto-suave: color-mix(in srgb, var(--principal) 28%, #443a38);
+}
+
+:global([data-tema="oscuro"]) .menu,
+.oscuro {
+  --marca: var(--marca-oscuro);
+  --sobre-marca: var(--sobre-marca-oscuro);
+  --segundo: var(--segundo-oscuro);
+  --sobre-segundo: var(--sobre-segundo-oscuro);
+  --fondo: color-mix(in srgb, var(--principal) 16%, #0e0a09);
+  --superficie: color-mix(in srgb, var(--principal) 24%, #1d1615);
+  --superficie-fuerte: color-mix(in srgb, var(--principal) 32%, #332b29);
+  --linea: color-mix(in srgb, var(--principal) 28%, #2c2422);
+  --borde: color-mix(in srgb, var(--principal) 20%, #9a8f8c);
+  --texto: #fff;
+  --texto-suave: color-mix(in srgb, var(--principal) 14%, #e6dedc);
+}

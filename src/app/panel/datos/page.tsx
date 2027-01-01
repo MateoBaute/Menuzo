@@ -4,6 +4,7 @@ import { Marco } from "@/app/marco";
 import type { Local } from "@/menu";
 import { crearSupabase } from "@/supabase";
 import styles from "../panel.module.css";
+import { FormularioColores } from "./colores";
 import { FormularioDatos } from "./formulario";
 import { VerificarMail } from "./mail";
 
@@ -17,10 +18,10 @@ export default async function Datos() {
   const [{ data: local, error }, verificacion] = await Promise.all([
     supabase
       .from("locales")
-      .select("nombre, descripcion, direccion, telefono, logo, horarios")
+      .select("nombre, descripcion, direccion, telefono, logo, horarios, ruta, color_principal, color_acento")
       .maybeSingle()
       .overrideTypes<
-        Pick<Local, "nombre" | "descripcion" | "direccion" | "telefono" | "logo" | "horarios">,
+        Omit<Local, "id" | "ejemplo"> & { ruta: string },
         { merge: false }
       >(),
     supabase.from("verificaciones_mail").select("email, vence_en, verificado_en").maybeSingle(),
@@ -48,6 +49,15 @@ export default async function Datos() {
             />
           </section>
         )}
+        <section className={styles.categoria}>
+          <h2>Colores del menú</h2>
+          <p>Elegí una combinación o armá la tuya con dos colores.</p>
+          <FormularioColores
+            ruta={local.ruta}
+            principal={local.color_principal}
+            acento={local.color_acento}
+          />
+        </section>
         <section className={styles.categoria}>
           <h2>Datos del menú</h2>
           <p>Es lo que ven tus clientes arriba y abajo del menú.</p>
