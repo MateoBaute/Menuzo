@@ -1,0 +1,348 @@
+.arriba {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--fondo);
+}
+
+.categorias ul {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 0 20px 8px;
+  scroll-padding-left: 20px;
+  scrollbar-width: none;
+}
+
+.categorias button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.categorias [aria-current] {
+  color: var(--texto);
+  font-weight: 650;
+}
+
+.categorias button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* En el celular entra un plato por vez y asoma el siguiente. */
+.productos {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 0 20px 24px;
+  scroll-padding-left: 20px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.productos > li {
+  flex: none;
+  width: min(calc(100% - 16px), 420px);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.foto {
+  position: relative;
+}
+
+/* La foto cede alto para que el botón de agregar se vea sin bajar. */
+.foto img {
+  display: block;
+  width: 100%;
+  height: clamp(200px, 100svh - 432px - var(--avisos, 0px), 440px);
+  border-radius: 20px;
+  background: var(--superficie);
+  object-fit: cover;
+}
+
+.foto p {
+  position: absolute;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.foto .lugar {
+  top: 12px;
+  right: 12px;
+}
+
+.foto .aviso {
+  bottom: 12px;
+  left: 12px;
+}
+
+.agotado .foto img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 12px;
+}
+
+.detalle h2 {
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.descripcion {
+  margin-top: -8px;
+  color: var(--texto-suave);
+  line-height: 1.4;
+}
+
+.precio {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.opciones > * {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 7px 8px;
+  border: 1.5px solid var(--linea);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.opciones strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.opciones label {
+  border-color: var(--borde);
+  cursor: pointer;
+}
+
+.opciones label:has(:checked) {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: var(--fondo);
+}
+
+.opciones label:has(:focus-visible) {
+  outline: 2px solid var(--texto);
+  outline-offset: 2px;
+}
+
+.opciones input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opciones .pedidas {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 24px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--marca);
+  color: var(--sobre-marca);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 24px;
+}
+
+.tira,
+.verPedido {
+  display: none;
+}
+
+/* En la computadora, la foto ocupa media pantalla y lo demás va al lado. */
+@media (min-width: 900px) {
+  .vidriera {
+    --costado: clamp(32px, 4vw, 72px);
+    display: grid;
+    position: relative;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: max(100dvh - var(--avisos, 0px), 640px);
+  }
+
+  .arriba {
+    position: relative;
+    grid-column: 2;
+    padding: 20px calc(var(--costado) - 10px) 0 var(--costado);
+  }
+
+  .categorias ul {
+    flex-wrap: wrap;
+    gap: 0 24px;
+    padding: 4px 0 0;
+  }
+
+  /* La fila va por detrás de todo, a lo ancho; cada plato deja libre lo de arriba y lo de abajo. */
+  .vidriera > main {
+    display: contents;
+  }
+
+  .productos {
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    scroll-padding-left: 0;
+  }
+
+  .productos > li {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .foto img {
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .foto {
+    min-height: 0;
+  }
+
+  .foto .lugar {
+    top: 24px;
+    right: 24px;
+  }
+
+  .foto .aviso {
+    bottom: 24px;
+    left: 24px;
+  }
+
+  .detalle {
+    gap: 20px;
+    align-self: center;
+    max-height: calc(100% - 340px);
+    overflow-y: auto;
+    padding: 8px var(--costado);
+  }
+
+  .detalle h2 {
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1.02;
+  }
+
+  .descripcion {
+    max-width: 34em;
+    font-size: 19px;
+  }
+
+  .precio {
+    font-size: 32px;
+  }
+
+  .arriba,
+  .productos,
+  .tira {
+    grid-row-start: 1;
+  }
+
+  .productos {
+    grid-row-end: 4;
+  }
+
+  .tira {
+    display: block;
+    z-index: 1;
+    grid-row-start: 3;
+    grid-column: 2;
+    background: var(--fondo);
+  }
+
+  .tira ul {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 8px var(--costado) 28px;
+    scroll-padding-left: var(--costado);
+    scrollbar-width: thin;
+  }
+
+  .tira button {
+    display: block;
+    width: 88px;
+    border: 0;
+    background: none;
+    color: var(--texto);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.25;
+    text-align: left;
+    overflow-wrap: break-word;
+    cursor: pointer;
+  }
+
+  .tira img {
+    display: block;
+    width: 88px;
+    height: 88px;
+    margin-bottom: 8px;
+    border-radius: 14px;
+    background: var(--superficie);
+    object-fit: cover;
+  }
+
+  .tira [aria-current] {
+    font-weight: 650;
+  }
+
+  .tira [aria-current] img {
+    box-shadow:
+      0 0 0 3px var(--fondo),
+      0 0 0 6px var(--texto);
+  }
+
+  .verPedido {
+    display: block;
+    position: absolute;
+    top: 20px;
+    right: calc(var(--costado) + 44px);
+    z-index: 3;
+  }
+}
+
+@media (hover: hover) {
+  .categorias button:hover {
+    color: var(--texto);
+  }
+}

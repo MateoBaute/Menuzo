@@ -8,6 +8,15 @@
   --sobre-marca: var(--sobre-acento);
 }
 
+/* Lo que ocupan los avisos de arriba, para que el plato entre igual en la pantalla. */
+.pagina:has(.aviso) {
+  --avisos: 33px;
+}
+
+.pagina:has(.aviso + .aviso) {
+  --avisos: 60px;
+}
+
 .aviso {
   padding: 6px 20px;
   background: var(--superficie);
@@ -16,13 +25,15 @@
   text-align: center;
 }
 
+.aviso + .aviso {
+  padding-top: 0;
+}
+
 .encabezado {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: clamp(24px, 5vw, 52px) 20px clamp(20px, 4vw, 40px);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 2px 20px;
 }
 
 .encabezado > div {
@@ -30,208 +41,29 @@
   min-width: 0;
 }
 
-.encabezado > button {
-  margin: -6px -10px 0 -8px;
-}
-
 .encabezado h1 {
-  font-size: clamp(28px, 6vw, 48px);
-  line-height: 1.08;
+  font-size: 20px;
+  line-height: 1.15;
 }
 
-.encabezado p {
-  max-width: 36em;
-  margin-top: 6px;
-  color: var(--texto-suave);
-  font-size: clamp(16px, 2vw, 18px);
-  line-height: 1.4;
-}
-
-.verDatos {
+.encabezado a {
   display: inline-block;
-  padding: 10px 0;
-  font-size: 15px;
-  font-weight: 600;
+  padding: 3px 0 7px;
+  color: var(--texto-suave);
+  font-size: 14px;
+  line-height: 1.2;
   text-decoration: underline;
   text-decoration-color: var(--borde);
-  text-underline-offset: 4px;
-}
-
-.cuerpo {
-  max-width: 1160px;
-  margin: 0 auto;
-}
-
-.categorias {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  border-bottom: 1px solid var(--linea);
-  background: var(--fondo);
-}
-
-.categorias ul {
-  display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  padding: 0 20px;
-  scrollbar-width: none;
-}
-
-.categorias a {
-  display: flex;
-  align-items: center;
-  min-height: 52px;
-  border-bottom: 2px solid transparent;
-  color: var(--texto-suave);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.categorias a:focus-visible {
-  outline-offset: -3px;
-}
-
-.categorias [aria-current] {
-  border-color: var(--marca);
-  color: var(--texto);
-}
-
-.contenido {
-  min-width: 0;
-  padding: 0 20px 56px;
-}
-
-.categoria {
-  padding-top: 36px;
-  scroll-margin-top: 36px;
-}
-
-.categoria h2 {
-  font-size: 24px;
-  line-height: 1.2;
-}
-
-.categoria h2 + p {
-  margin-top: 4px;
-  color: var(--texto-suave);
-}
-
-.productos {
-  display: grid;
-}
-
-/* En el celular, el texto a la izquierda y la foto a la derecha. */
-.producto {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px;
-  align-items: start;
-  gap: 8px 16px;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--linea);
-}
-
-.producto:last-child {
-  border-bottom: 0;
-}
-
-.producto > div {
-  display: flex;
-  flex-direction: column;
-  min-height: 104px;
-}
-
-.producto h3 {
-  font-size: 17px;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-
-.producto img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: var(--radio);
-  background: var(--superficie);
-  object-fit: cover;
-}
-
-.descripcion {
-  margin-top: 4px;
-  color: var(--texto-suave);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.precio {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.compra {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  margin-top: auto;
-  padding-top: 8px;
-}
-
-.opciones {
-  grid-column: 1 / -1;
-}
-
-.opciones li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 4px 0;
-}
-
-.opciones li > span:first-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.agotado img {
-  filter: grayscale(1);
-  opacity: 0.45;
-}
-
-.agotado .precio,
-.agotado h3 {
-  color: var(--texto-suave);
-}
-
-.etiqueta {
-  align-self: flex-start;
-  margin-top: 6px;
-  padding: 2px 10px;
-  border-radius: 99px;
-  background: var(--superficie-fuerte);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.sinPedidos {
-  margin-top: 24px;
-  padding: 14px 16px;
-  border-radius: var(--radio);
-  background: var(--superficie);
-  text-align: center;
+  text-underline-offset: 3px;
 }
 
 .vacio {
-  padding: 48px 0;
-  color: var(--texto-suave);
+  padding: 48px 20px 80px;
+  font-size: 22px;
 }
 
 .pie {
   border-top: 1px solid var(--linea);
-  background: var(--superficie);
 }
 
 .pie > div {
@@ -268,81 +100,27 @@
   text-align: right;
 }
 
-/* En pantallas anchas, las fotos pasan arriba y los productos se ven en columnas. */
-@media (min-width: 800px) {
-  .productos {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 32px 24px;
-    margin-top: 20px;
-  }
-
-  .producto {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
+@media (min-width: 900px) {
+  .encabezado {
     padding: 0;
-    border: 0;
   }
 
-  .producto > div {
-    flex: 1;
-    min-height: 0;
+  .encabezado h1 {
+    font-size: 24px;
   }
 
-  .producto:has(.opciones) > div {
-    flex: none;
+  /* A la derecha va el botón para ver el pedido. */
+  .encabezado > div {
+    padding-right: 230px;
   }
 
-  /* Al lado de un producto con opciones, el precio quedaría lejos del nombre. */
-  .productos:has(.opciones) .compra {
-    margin-top: 0;
-  }
-
-  .producto img {
-    order: -1;
-    aspect-ratio: 4 / 3;
+  .vacio {
+    padding: 80px 40px;
   }
 
   .pie > div {
     grid-template-columns: 1fr minmax(0, 420px);
-  }
-}
-
-/* Y con más lugar todavía, las categorías van a un costado. */
-@media (min-width: 1000px) {
-  .cuerpo:has(.categorias) {
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: 32px;
-    border-top: 1px solid var(--linea);
-  }
-
-  .categorias {
-    align-self: start;
-    max-height: 100dvh;
-    overflow-y: auto;
-    padding: 36px 0 36px 20px;
-    border: 0;
-  }
-
-  .categorias ul {
-    display: grid;
-    gap: 4px;
-    padding: 0;
-  }
-
-  .categorias a {
-    min-height: 40px;
-    padding: 6px 12px;
-    border: 0;
-    border-left: 2px solid var(--linea);
-    white-space: normal;
-  }
-}
-
-@media (hover: hover) {
-  .categorias a:hover {
-    color: var(--texto);
+    max-width: none;
+    padding: 56px clamp(32px, 4vw, 72px);
   }
 }

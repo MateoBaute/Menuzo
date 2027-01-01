@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { listarLocales } from "@/menu";
 import styles from "./inicio.module.css";
@@ -17,7 +18,19 @@ export default async function Inicio() {
           {locales.map((local) => (
             <li key={local.ruta}>
               <Link href={`/n/${local.ruta}`}>
-                <Insignia local={local} lado={56} />
+                {local.foto ? (
+                  <Image
+                    src={local.foto}
+                    alt=""
+                    width={800}
+                    height={800}
+                    sizes="(min-width: 720px) 400px, 92vw"
+                  />
+                ) : (
+                  <div className={styles.sinFoto} style={{ background: local.color_principal }}>
+                    <Insignia local={{ ...local, logo: null }} lado={160} />
+                  </div>
+                )}
                 <div>
                   <h2>{local.nombre}</h2>
                   {local.descripcion && <p>{local.descripcion}</p>}

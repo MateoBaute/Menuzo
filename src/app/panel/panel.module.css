@@ -1,7 +1,7 @@
 .pagina {
   max-width: 1080px;
   margin: 0 auto;
-  padding: clamp(28px, 5vw, 48px) 20px 80px;
+  padding: clamp(24px, 5vw, 48px) 20px 120px;
 }
 
 /* Las pantallas con un solo formulario. */
@@ -20,8 +20,8 @@
 }
 
 .pagina h1 {
-  font-size: clamp(28px, 5vw, 36px);
-  line-height: 1.12;
+  font-size: clamp(34px, 6vw, 52px);
+  line-height: 1.05;
 }
 
 .pagina > p {
@@ -156,7 +156,7 @@
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 99px;
   background: var(--superficie-fuerte);
   color: var(--texto);
   font: inherit;
@@ -358,7 +358,6 @@
 
 /* Etiquetas de estado. */
 .verificado,
-.agotado,
 .desplegable summary .vencido {
   display: inline-block;
   padding: 2px 10px;
@@ -374,28 +373,16 @@
   color: var(--bien);
 }
 
-.agotado,
 .desplegable summary .vencido {
   background: var(--error-fondo);
   color: var(--error);
 }
 
-.agotado {
-  margin-left: 10px;
-}
-
 /* Listas que se abren al tocarlas. */
-.apartados {
-  margin-top: 28px;
-  border-top: 1px solid var(--linea);
-}
-
-.apartados > details,
 .desplegable {
   border-bottom: 1px solid var(--linea);
 }
 
-.apartados summary,
 .desplegable summary {
   display: flex;
   flex-wrap: wrap;
@@ -408,12 +395,10 @@
   cursor: pointer;
 }
 
-.apartados summary::-webkit-details-marker,
 .desplegable summary::-webkit-details-marker {
   display: none;
 }
 
-.apartados summary::after,
 .desplegable summary::after {
   position: absolute;
   top: calc(50% - 7px);
@@ -426,13 +411,11 @@
   content: "";
 }
 
-.apartados [open] > summary::after,
 .desplegable [open] > summary::after {
   top: calc(50% - 2px);
   transform: rotate(225deg);
 }
 
-.apartados h2,
 .desplegable summary strong {
   font-size: 18px;
   font-weight: 600;
@@ -440,45 +423,107 @@
   letter-spacing: -0.01em;
 }
 
-.apartados summary span,
 .desplegable summary span {
   color: var(--texto-suave);
   font-size: 15px;
 }
 
-.apartados ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 8px 32px;
-  padding: 4px 0 20px;
-}
-
-.producto {
+/* Los productos del local, en fotos. */
+.categorias {
   display: flex;
-  gap: 16px;
-  padding: 12px 0;
+  gap: 20px;
+  overflow-x: auto;
+  margin: 20px -20px 8px;
+  padding: 0 20px;
+  scrollbar-width: none;
 }
 
-.producto > div {
+.categorias button {
+  flex: none;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.categorias button:focus-visible {
+  outline-offset: -3px;
+}
+
+.categorias [aria-current] {
+  color: var(--texto);
+  font-weight: 650;
+}
+
+.sinProductos {
+  padding: 32px 0;
+  color: var(--texto-suave);
+}
+
+.vitrina {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 24px 12px;
+}
+
+.vitrina li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
   min-width: 0;
 }
 
-.producto img {
-  flex: none;
-  border-radius: var(--radio);
+.marcoFoto {
+  display: block;
+  position: relative;
+}
+
+.marcoFoto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 16px;
   background: var(--superficie);
   object-fit: cover;
 }
 
-.producto h3 {
+.marcoFoto strong {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sinStock img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.vitrina h2 {
+  margin-top: 8px;
   font-size: 16px;
-  line-height: 1.35;
+  line-height: 1.25;
   letter-spacing: -0.01em;
 }
 
-.producto p {
+.vitrina p {
   color: var(--texto-suave);
   font-size: 15px;
+}
+
+.vitrina .secundario {
+  width: 100%;
 }
 
 .acciones {
@@ -607,6 +652,13 @@
   .botonera,
   .botonera > * {
     flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 720px) {
+  .vitrina {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 32px 20px;
   }
 }
 

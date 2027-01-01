@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Marco } from "@/app/marco";
-import type { Producto } from "@/menu";
-import { formatearPrecio } from "@/precio";
 import { crearSupabase } from "@/supabase";
 import { numeroWhatsApp } from "@/whatsapp";
 import styles from "./panel.module.css";
-import { cambiarAgotado } from "./productos/acciones";
+import { type Seccion, Vitrina } from "./vitrina";
 
 export const metadata: Metadata = { title: "Panel | Menuzo" };
 
-type Fila = Pick<Producto, "id" | "nombre" | "precio" | "opciones" | "foto" | "agotado">;
-type Seccion = { id: string; nombre: string; productos: Fila[] };
-
 export default async function Panel({ searchParams }: PageProps<"/panel">) {
-  // Después de editar un producto se vuelve con su categoría desplegada.
+  // Después de editar un producto se vuelve a su categoría.
   const { abierta } = await searchParams;
   const supabase = await crearSupabase();
   const { data: sesion } = await supabase.auth.getClaims();
@@ -48,7 +42,7 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
             <div className={styles.cabecera}>
               <div>
                 <h1>{local.data.nombre}</h1>
-                <p>Estos son los productos de tu local.</p>
+                <p>Tocá una foto para editar el producto.</p>
               </div>
               <div className={styles.botonera}>
                 <Link href={`/n/${local.data.ruta}`} className={styles.alternativa}>
@@ -81,21 +75,12 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
                 </Link>
               </div>
             )}
-            <div className={styles.apartados}>
-              {categorias.data.map(({ id, nombre, productos }) => (
-                <details key={id} open={id === abierta}>
-                  <summary>
-                    <h2>{nombre}</h2>
-                    <span>{contarProductos(productos.length)}</span>
-                  </summary>
-                  <ul>
-                    {productos.map((producto) => (
-                      <FilaProducto key={producto.id} producto={producto} />
-                    ))}
-                  </ul>
-                </details>
-              ))}
-            </div>
+            {categorias.data.length > 0 && (
+              <Vitrina
+                categorias={categorias.data}
+                abierta={typeof abierta === "string" ? abierta : undefined}
+              />
+            )}
           </>
         ) : administrador.data ? (
           // La base no devuelve el local cuando está dado de baja.
@@ -114,45 +99,5 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
         )}
       </main>
     </Marco>
-  );
-}
-
-function contarProductos(cantidad: number) {
-  if (cantidad === 0) return "Sin productos";
-  return cantidad === 1 ? "1 producto" : `${cantidad} productos`;
-}
-
-function FilaProducto({ producto }: { producto: Fila }) {
-  const { id, nombre, precio, opciones, foto, agotado } = producto;
-  return (
-    <li className={styles.producto}>
-      <Image src={foto} alt="" width={64} height={64} />
-      <div>
-        <h3>{nombre}</h3>
-        <p>
-          {opciones
-            ? `Desde ${formatearPrecio(Math.min(...opciones.map((opcion) => opcion.precio)))}`
-            : formatearPrecio(precio ?? 0)}
-          {agotado && <strong className={styles.agotado}>Agotado</strong>}
-        </p>
-        <div className={styles.acciones}>
-          <Link
-            href={`/panel/productos/${id}`}
-            className={styles.secundario}
-            aria-label={`Editar ${nombre}`}
-          >
-            Editar
-          </Link>
-          <form action={cambiarAgotado.bind(null, id, !agotado)}>
-            <button
-              className={styles.secundario}
-              aria-label={agotado ? `Marcar ${nombre} disponible` : `Marcar ${nombre} agotado`}
-            >
-              {agotado ? "Marcar disponible" : "Marcar agotado"}
-            </button>
-          </form>
-        </div>
-      </div>
-    </li>
   );
 }

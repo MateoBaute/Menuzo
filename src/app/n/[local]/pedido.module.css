@@ -1,27 +1,32 @@
 .cantidad {
   display: flex;
-  flex: none;
   align-items: center;
 }
 
 .cantidad button {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0;
   border: 0;
   border-radius: 99px;
-  background: var(--superficie-fuerte);
+  background: var(--superficie);
   color: var(--texto);
   font: inherit;
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 600;
   cursor: pointer;
 }
 
-/* Con algo elegido, el botón de sumar toma el color del local. */
-.cantidad span + button {
+/* Sin nada elegido, el botón ocupa todo el ancho. Con algo, suma y resta a los costados. */
+.cantidad button:last-child {
   background: var(--marca);
   color: var(--sobre-marca);
+}
+
+.cantidad button:only-child {
+  width: 100%;
+  min-height: 54px;
+  font-size: 17px;
 }
 
 .cantidad button:disabled {
@@ -30,10 +35,34 @@
 }
 
 .cantidad span {
+  flex: 1;
   min-width: 34px;
+  font-size: 18px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   text-align: center;
+}
+
+.cantidad:has(span) {
+  min-height: 54px;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--superficie);
+}
+
+.cantidad button:first-child:not(:last-child) {
+  background: var(--fondo);
+}
+
+.contenido li .cantidad {
+  flex: none;
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+
+.contenido li .cantidad button:nth-child(n) {
+  background: var(--superficie);
+  color: var(--texto);
 }
 
 /* Queda pegada abajo y ocupa su lugar, así no tapa el final del menú. */
@@ -41,34 +70,52 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
-  padding: 10px max(20px, (100% - 480px) / 2) calc(10px + env(safe-area-inset-bottom));
+  padding: 0 20px env(safe-area-inset-bottom);
   border-top: 1px solid var(--linea);
   background: var(--fondo);
 }
 
-.barra button,
-.enviar {
+.ver {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   width: 100%;
-  min-height: 54px;
-  padding: 0 22px;
+  min-height: 60px;
   border: 0;
-  border-radius: var(--radio);
-  background: var(--marca);
-  color: var(--sobre-marca);
+  background: none;
+  color: var(--texto);
   font: inherit;
-  font-size: 17px;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.barra button {
-  justify-content: space-between;
+.ver strong {
+  margin-left: auto;
+  font-weight: 650;
+}
+
+.ver::after {
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  content: "";
 }
 
 .enviar {
+  display: flex;
+  align-items: center;
   justify-content: center;
+  min-height: 58px;
+  padding: 0 22px;
+  border-radius: 99px;
+  background: var(--marca);
+  color: var(--sobre-marca);
+  font-size: 17px;
+  font-weight: 650;
 }
 
 .dialogo {
@@ -100,7 +147,8 @@
 }
 
 .titulo h2 {
-  font-size: 24px;
+  font-size: 34px;
+  line-height: 1.1;
 }
 
 .titulo button,
@@ -121,19 +169,31 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--linea);
+  gap: 14px;
+  margin-top: 16px;
 }
 
-.contenido li > div:first-child {
+.contenido li img {
+  flex: none;
+  border-radius: 14px;
+  background: var(--superficie);
+  object-fit: cover;
+}
+
+.contenido li > div:not(.cantidad) {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .contenido li p {
   color: var(--texto-suave);
-  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+
+.contenido li p:last-child {
+  color: var(--texto);
+  font-weight: 600;
 }
 
 .contenido h3 {
@@ -242,11 +302,16 @@
 
 .total {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 20px 0 16px;
-  font-size: 20px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+  padding: 24px 0 16px;
+  font-size: 18px;
+}
+
+.total span:last-child {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 .ayuda {
@@ -261,8 +326,12 @@
   margin: 4px auto 0;
 }
 
-/* En la computadora, el pedido se abre a un costado. */
-@media (min-width: 800px) {
+/* En la computadora, el pedido se abre a un costado y su botón va arriba, en la vidriera. */
+@media (min-width: 900px) {
+  .barra {
+    display: none;
+  }
+
   .dialogo {
     max-width: 440px;
     height: 100dvh;
@@ -281,7 +350,7 @@
     animation: subir 0.22s ease-out;
   }
 
-  @media (min-width: 800px) {
+  @media (min-width: 900px) {
     .dialogo[open] {
       animation-name: entrar;
     }

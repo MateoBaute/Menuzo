@@ -45,10 +45,17 @@ const supabase = createClient(
 export async function listarLocales() {
   const { data, error } = await supabase
     .from("locales")
-    .select("ruta, nombre, descripcion, logo, color_principal")
-    .order("nombre");
+    .select("ruta, nombre, descripcion, logo, color_principal, categorias(productos(foto))")
+    .order("nombre")
+    .order("orden", { referencedTable: "categorias" })
+    .order("orden", { referencedTable: "categorias.productos" })
+    .limit(1, { referencedTable: "categorias.productos" });
   if (error) throw error;
-  return data;
+  return data.map(({ categorias, ...local }) => ({
+    ...local,
+    /** La de su primer producto, si ya cargó alguno. */
+    foto: categorias.flatMap(({ productos }) => productos)[0]?.foto as string | undefined,
+  }));
 }
 
 /** El local que se abre en /n/[ruta], o null si no existe o está en pausa. */

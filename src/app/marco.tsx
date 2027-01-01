@@ -26,7 +26,7 @@ export function Marco({ apartado, conSesion, accion, children }: Props) {
   return (
     <>
       <header className={styles.barra}>
-        <div className={apartado ? `${styles.fila} ${styles.conApartados}` : styles.fila}>
+        <div className={styles.fila}>
           <Link href={conSesion ? "/panel" : "/"} className={styles.marca}>
             Menuzo
           </Link>
