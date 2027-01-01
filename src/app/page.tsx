@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { listarLocales } from "@/menu";
 import styles from "./inicio.module.css";
-import { Insignia, Marco } from "./marco";
+import { Marco } from "./marco";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export default async function Inicio() {
 
   return (
     <Marco accion={<Link href="/panel">Entrar al panel</Link>}>
-      <main className={styles.pagina}>
+      <main className={styles.pagina} data-neutro>
         <h1>¿Qué vas a comer hoy?</h1>
         <p>Elegí un local para ver su menú.</p>
         <ul>
@@ -27,8 +27,8 @@ export default async function Inicio() {
                     sizes="(min-width: 720px) 400px, 92vw"
                   />
                 ) : (
-                  <div className={styles.sinFoto} style={{ background: local.color_principal }}>
-                    <Insignia local={{ ...local, logo: null }} lado={160} />
+                  <div className={styles.sinFoto} aria-hidden="true">
+                    {[...local.nombre.trim()][0]?.toUpperCase()}
                   </div>
                 )}
                 <div>

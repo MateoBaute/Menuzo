@@ -40,6 +40,25 @@
   --sombra: 0 24px 64px rgb(0 0 0 / 60%);
 }
 
+/* La portada es de todos los locales, así que no lleva el color de ninguno. */
+:root:has([data-neutro]) {
+  --fondo: #f3f3f2;
+  --superficie: #fff;
+  --superficie-fuerte: #e4e4e2;
+  --texto: #1b1b1a;
+  --texto-suave: #5e5e5b;
+  --menuzo: #1b1b1a;
+}
+
+:root[data-tema="oscuro"]:has([data-neutro]) {
+  --fondo: #131313;
+  --superficie: #212120;
+  --superficie-fuerte: #353533;
+  --texto: #fff;
+  --texto-suave: #bdbdb9;
+  --menuzo: #fff;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
