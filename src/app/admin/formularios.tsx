@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
+import { cerrar as cerrarVentana, Ventana } from "@/app/animaciones";
 import { formatearFecha } from "@/fechas";
 import styles from "../panel/panel.module.css";
 import { cambiarEstado, crearLocal, eliminarLocal, type Estado, guardarPago } from "./acciones";
@@ -71,7 +72,7 @@ export function AltaLocal({ locales }: { locales: LocalCargado[] }) {
         )}
       </form>
       {cargado && (
-        <div role="status" className={styles.cargado}>
+        <div role="status" className={`${styles.cargado} aparece`}>
           {cargado.activo ? (
             <p>{cargado.nombre} ya está dado de alta con esa dirección. Lo ves en la lista de arriba.</p>
           ) : (
@@ -164,7 +165,7 @@ export function EliminarLocal({ local_id, nombre }: PropsLocal) {
   );
 }
 
-type PropsVentana = {
+type PropsConfirmacion = {
   titulo: string;
   confirmar: string;
   enCurso: string;
@@ -174,20 +175,20 @@ type PropsVentana = {
 };
 
 /** Un botón que, antes de hacer algo, abre una ventana para confirmarlo. */
-function BotonConAviso({ clase, boton, ...ventana }: PropsVentana & { clase: string; boton: string }) {
+function BotonConAviso({ clase, boton, ...ventana }: PropsConfirmacion & { clase: string; boton: string }) {
   const [abierta, setAbierta] = useState(false);
   return (
     <>
       <button type="button" className={clase} onClick={() => setAbierta(true)}>
         {boton}
       </button>
-      {abierta && <Ventana {...ventana} alCerrar={() => setAbierta(false)} />}
+      {abierta && <Confirmacion {...ventana} alCerrar={() => setAbierta(false)} />}
     </>
   );
 }
 
 /** Se abre encima de la página. Se cierra con Cancelar, con Escape o tocando afuera. */
-function Ventana({
+function Confirmacion({
   titulo,
   confirmar,
   enCurso,
@@ -195,7 +196,7 @@ function Ventana({
   accion,
   children,
   alCerrar,
-}: PropsVentana & { alCerrar: () => void }) {
+}: PropsConfirmacion & { alCerrar: () => void }) {
   const ventana = useRef<HTMLDialogElement>(null);
   const idTitulo = useId();
   const idDetalle = useId();
@@ -206,23 +207,17 @@ function Ventana({
   }, []);
 
   const cerrar = () => {
-    if (!enviando) ventana.current?.close();
+    if (!enviando) cerrarVentana(ventana.current);
   };
 
   return (
-    <dialog
+    <Ventana
       ref={ventana}
       className={styles.ventana}
       aria-labelledby={idTitulo}
       aria-describedby={idDetalle}
       onClose={alCerrar}
-      onCancel={(evento) => {
-        if (enviando) evento.preventDefault();
-      }}
-      onClick={(evento) => {
-        // El formulario ocupa toda la ventana: si el toque no cayó en él, fue afuera.
-        if (evento.target === evento.currentTarget) cerrar();
-      }}
+      trabada={enviando}
     >
       <form action={enviar}>
         <h2 id={idTitulo}>{titulo}</h2>
@@ -237,7 +232,7 @@ function Ventana({
           </button>
         </div>
       </form>
-    </dialog>
+    </Ventana>
   );
 }
 

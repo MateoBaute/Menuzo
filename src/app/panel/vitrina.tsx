@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useOptimistic, useState } from "react";
+import { Marcador } from "@/app/animaciones";
 import type { Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import styles from "./panel.module.css";
@@ -32,6 +33,7 @@ export function Vitrina({ categorias, abierta }: Props) {
             aria-current={id === actual.id ? "true" : undefined}
             onClick={() => setElegida(id)}
           >
+            {id === actual.id && <Marcador grupo="categorias-del-panel" />}
             {nombre}
           </button>
         ))}
@@ -41,7 +43,7 @@ export function Vitrina({ categorias, abierta }: Props) {
           ? `Todavía no hay productos en ${actual.nombre}.`
           : "Tocá un producto para editarlo. Apagá el botón si se agotó."}
       </p>
-      <ul className={styles.vitrina}>
+      <ul key={actual.id} className={`${styles.vitrina} aparece`}>
         {actual.productos.map((producto) => (
           <FichaProducto key={producto.id} producto={producto} />
         ))}
@@ -51,7 +53,9 @@ export function Vitrina({ categorias, abierta }: Props) {
 }
 
 function FichaProducto({ producto }: { producto: Ficha }) {
-  const { id, nombre, precio, opciones, foto, agotado } = producto;
+  const { id, nombre, precio, opciones, foto } = producto;
+  // El botón se mueve al tocarlo, sin esperar a la base. Si falla, vuelve a donde estaba.
+  const [agotado, setAgotado] = useOptimistic(producto.agotado);
   return (
     <li className={agotado ? styles.sinStock : undefined}>
       <Link href={`/panel/productos/${id}`} aria-label={`Editar ${nombre}`}>
@@ -65,7 +69,12 @@ function FichaProducto({ producto }: { producto: Ficha }) {
               : formatearPrecio(precio ?? 0)}
         </span>
       </Link>
-      <form action={cambiarAgotado.bind(null, id, !agotado)}>
+      <form
+        action={async () => {
+          setAgotado(!agotado);
+          await cambiarAgotado(id, !agotado);
+        }}
+      >
         <button
           className={styles.interruptor}
           role="switch"

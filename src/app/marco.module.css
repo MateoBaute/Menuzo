@@ -112,10 +112,12 @@
   gap: 4px;
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
   background: var(--superficie);
+  isolation: isolate;
 }
 
 .apartados a {
   display: flex;
+  position: relative;
   align-items: center;
   justify-content: center;
   min-height: 48px;
@@ -136,8 +138,11 @@
 }
 
 .apartados [aria-current] {
-  background: var(--fondo);
   color: var(--texto);
+}
+
+.apartados [aria-current] > :first-child {
+  background: var(--fondo);
 }
 
 .insignia {
@@ -186,7 +191,7 @@ img.insignia {
     display: inline;
   }
 
-  .apartados [aria-current] {
+  .apartados [aria-current] > :first-child {
     background: var(--superficie);
   }
 }

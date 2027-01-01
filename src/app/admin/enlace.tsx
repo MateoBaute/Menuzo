@@ -56,7 +56,7 @@ function Enlace({ acceso, vence, nombre }: PropsEnlace) {
   const mensaje = `Hola, este es el enlace para elegir la contraseña del panel de ${nombre}: ${enlace}\n\nSirve una sola vez y vence en ${HORAS_ENLACE} horas. Tu usuario es ${acceso.email}.`;
 
   return (
-    <div className={styles.enlaceNuevo} role="status">
+    <div className={`${styles.enlaceNuevo} aparece`} role="status">
       <p>Enlace para {acceso.email}. Sirve una sola vez y vence en {HORAS_ENLACE} horas.</p>
       <input readOnly value={enlace} aria-label="Enlace" onFocus={(e) => e.target.select()} />
       <div className={styles.acciones}>

@@ -64,7 +64,15 @@
   line-height: 1.4;
 }
 
+.pagina li a:active {
+  scale: 0.98;
+}
+
 @media (hover: hover) {
+  .pagina li a:hover {
+    translate: 0 -4px;
+  }
+
   .pagina li a:hover h2 {
     text-decoration: underline;
     text-decoration-thickness: 2px;

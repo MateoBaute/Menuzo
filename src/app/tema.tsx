@@ -2,6 +2,7 @@
 
 import { useLayoutEffect } from "react";
 import { ponerTema } from "@/tema";
+import { conCalma } from "./animaciones";
 import styles from "./marco.module.css";
 
 /** Cambia entre claro y oscuro, y lo recuerda en este navegador. */
@@ -19,9 +20,15 @@ export function BotonTema() {
       title="Cambiar entre tema claro y oscuro"
       onClick={() => {
         const { dataset } = document.documentElement;
-        dataset.tema = dataset.tema === "oscuro" ? "claro" : "oscuro";
+        const tema = dataset.tema === "oscuro" ? "claro" : "oscuro";
+        const cambiar = () => {
+          dataset.tema = tema;
+        };
+        // El navegador funde una foto de la página vieja con la nueva. Si no sabe, cambia al instante.
+        if (!document.startViewTransition || conCalma()) cambiar();
+        else document.startViewTransition(cambiar);
         try {
-          localStorage.setItem("tema", dataset.tema);
+          localStorage.setItem("tema", tema);
         } catch {
           // Sin acceso al almacenamiento, dura lo que dure la página abierta.
         }

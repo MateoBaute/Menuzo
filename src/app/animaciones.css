@@ -1,0 +1,131 @@
+/* Las animaciones de toda la web. Las que necesitan medir algo están en animaciones.tsx. */
+:root {
+  /* Arranca rápido y frena de a poco: responde al toque enseguida y no termina en seco. */
+  --suave: cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+/* :where() no suma especificidad, así cualquier módulo puede cambiar estas reglas. */
+:where(a, button, label, summary, input, select, textarea, img) {
+  transition-duration: 0.22s;
+  transition-property: color, background-color, border-color, box-shadow, opacity, filter, scale, translate;
+  transition-timing-function: var(--suave);
+}
+
+/* Los botones se hunden un poco al apretarlos. */
+:where(button:active:not(:disabled)) {
+  scale: 0.95;
+}
+
+/* Cada pantalla entra de a poco en vez de aparecer de golpe. */
+main,
+.aparece,
+[role="alert"] {
+  animation: aparecer 0.3s var(--suave);
+}
+
+/* Un número que cambió. Con key={numero}, React lo crea de nuevo y la animación vuelve a correr. */
+.salto {
+  display: inline-block;
+  animation: saltar 0.28s var(--suave);
+}
+
+/* Se abre y se cierra hacia el costado. En CSS no se puede animar hasta "width: auto", pero sí de
+   0fr a 1fr en una grilla, que da lo mismo. */
+.pliegue {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-columns 0.28s var(--suave), opacity 0.2s, visibility 0.28s;
+}
+
+.pliegue[data-abierto="true"] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.pliegue > * {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Así su alto incluye los márgenes de lo que tiene adentro y no salta al terminar de abrirse. */
+:where([data-despliegue]) {
+  display: flow-root;
+}
+
+/* El fondo de lo elegido en una lista. Marcador, en animaciones.tsx, lo desliza de uno a otro. */
+.marcador {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+
+/* Las ventanas salen de --desde y vuelven ahí al cerrarse. */
+dialog {
+  --desde: translateY(16px) scale(0.96);
+  --opacidad: 0;
+}
+
+dialog[open] {
+  animation: entrar 0.34s var(--suave);
+}
+
+dialog[open]::backdrop {
+  animation: aparecer 0.25s ease-out;
+}
+
+dialog[data-cerrando] {
+  pointer-events: none;
+  animation: salir 0.2s ease-in forwards;
+}
+
+dialog[data-cerrando]::backdrop {
+  animation: desaparecer 0.2s ease-in forwards;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes desaparecer {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes saltar {
+  from {
+    scale: 1.3;
+  }
+}
+
+@keyframes entrar {
+  from {
+    transform: var(--desde);
+    opacity: var(--opacidad);
+  }
+}
+
+@keyframes salir {
+  to {
+    transform: var(--desde);
+    opacity: var(--opacidad);
+  }
+}
+
+/* Quien pidió menos movimiento en su dispositivo ve los cambios al instante. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

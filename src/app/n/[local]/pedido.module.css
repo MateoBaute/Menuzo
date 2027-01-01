@@ -19,14 +19,32 @@
   cursor: pointer;
 }
 
-.cantidad button:last-child {
-  background: var(--marca);
-  color: var(--sobre-marca);
+/* El − y el número, que aparecen cuando hay algo elegido. */
+.menos {
+  display: flex;
+  align-items: center;
 }
 
-.cantidad button:only-child {
+.cantidad .sumar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--marca);
+  color: var(--sobre-marca);
+  transition-property: padding, scale, opacity;
+  transition-duration: 0.28s;
+}
+
+.cantidad .ancho {
   padding: 0 18px;
+}
+
+.sumar > :first-child {
   font-size: 16px;
+}
+
+.sumar > * > * {
+  line-height: 1.3;
 }
 
 .cantidad button:disabled {
@@ -34,7 +52,7 @@
   cursor: default;
 }
 
-.cantidad span {
+.menos > span {
   min-width: 30px;
   font-weight: 700;
   text-align: center;
@@ -47,15 +65,14 @@
   background: var(--superficie);
 }
 
-.corta button,
-.corta button:only-child {
+.corta button {
   min-width: 40px;
   min-height: 40px;
   padding: 0;
   font-size: 19px;
 }
 
-.corta span {
+.corta .menos > span {
   min-width: 26px;
 }
 
@@ -127,6 +144,8 @@
 }
 
 .dialogo {
+  --desde: translateY(100%);
+  --opacidad: 1;
   width: 100%;
   max-width: 520px;
   max-height: 90dvh;
@@ -368,7 +387,7 @@
 }
 
 .envio {
-  margin: -8px 0 16px;
+  margin: 0 0 16px;
   color: var(--texto-suave);
   font-size: 15px;
 }
@@ -422,7 +441,7 @@
     font-size: 26px;
   }
 
-  .resumen > p:not(.total) {
+  .resumen > div > p:not(.total) {
     color: var(--texto-suave);
   }
 
@@ -434,6 +453,7 @@
 /* En la computadora, el pedido se abre a un costado. */
 @media (min-width: 900px) {
   .dialogo {
+    --desde: translateX(100%);
     max-width: 440px;
     height: 100dvh;
     max-height: none;
@@ -443,31 +463,5 @@
 
   .contenido {
     padding: 28px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dialogo[open] {
-    animation: subir 0.22s ease-out;
-  }
-
-  @media (min-width: 900px) {
-    .dialogo[open] {
-      animation-name: entrar;
-    }
-  }
-}
-
-@keyframes subir {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
-}
-
-@keyframes entrar {
-  from {
-    transform: translateX(40px);
-    opacity: 0;
   }
 }

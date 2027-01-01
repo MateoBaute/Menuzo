@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
+import { Lista } from "@/app/animaciones";
 import type { Horario, Local } from "@/menu";
 import { NUMERO_INVALIDO, numeroWhatsApp } from "@/whatsapp";
 import { CampoFoto } from "../foto";
@@ -9,10 +10,7 @@ import styles from "../panel.module.css";
 import { guardarDatos } from "./acciones";
 
 type Props = {
-  local: Pick<
-    Local,
-    "nombre" | "descripcion" | "direccion" | "telefono" | "logo" | "horarios"
-  >;
+  local: Pick<Local, "nombre" | "descripcion" | "direccion" | "telefono" | "logo" | "horarios">;
 };
 
 type Fila = Partial<Horario> & { clave: number };
@@ -77,49 +75,54 @@ export function FormularioDatos({ local }: Props) {
           aria-describedby="ayuda-telefono"
         />
         <small id="ayuda-telefono" className={styles.nota}>
-          Es obligatorio: a este número te llegan los pedidos. También lo ven tus clientes en el menú.
+          Es obligatorio: a este número te llegan los pedidos. También lo ven tus clientes en el
+          menú.
         </small>
       </label>
 
       <fieldset>
         <legend>Horarios</legend>
-        {filas.map((fila, i) => (
-          <div key={fila.clave} className={styles.horario}>
-            <input
-              name="dias"
-              aria-label={`Días del horario ${i + 1}`}
-              placeholder="Lunes a viernes"
-              defaultValue={fila.dias}
-              maxLength={60}
-              required
-            />
-            <input
-              name="horas"
-              aria-label={`Horas del horario ${i + 1}`}
-              placeholder="8:00 a 20:00"
-              defaultValue={fila.horas}
-              maxLength={60}
-              required
-            />
-            <button
-              type="button"
-              className={styles.secundario}
-              aria-label={`Quitar el horario ${i + 1}`}
-              onClick={() => setFilas(filas.filter(({ clave }) => clave !== fila.clave))}
-            >
-              Quitar
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          className={styles.secundario}
-          onClick={() =>
-            setFilas([...filas, { clave: Math.max(-1, ...filas.map((f) => f.clave)) + 1 }])
-          }
-        >
-          Agregar horario
-        </button>
+        <div>
+          <Lista>
+            {filas.map((fila, i) => (
+              <div key={fila.clave} className={styles.horario}>
+                <input
+                  name="dias"
+                  aria-label={`Días del horario ${i + 1}`}
+                  placeholder="Lunes a viernes"
+                  defaultValue={fila.dias}
+                  maxLength={60}
+                  required
+                />
+                <input
+                  name="horas"
+                  aria-label={`Horas del horario ${i + 1}`}
+                  placeholder="8:00 a 20:00"
+                  defaultValue={fila.horas}
+                  maxLength={60}
+                  required
+                />
+                <button
+                  type="button"
+                  className={styles.secundario}
+                  aria-label={`Quitar el horario ${i + 1}`}
+                  onClick={() => setFilas(filas.filter(({ clave }) => clave !== fila.clave))}
+                >
+                  Quitar
+                </button>
+              </div>
+            ))}
+          </Lista>
+          <button
+            type="button"
+            className={styles.secundario}
+            onClick={() =>
+              setFilas([...filas, { clave: Math.max(-1, ...filas.map((f) => f.clave)) + 1 }])
+            }
+          >
+            Agregar horario
+          </button>
+        </div>
       </fieldset>
 
       {estado && (
