@@ -1,35 +1,62 @@
 /* Los dos temas. El script de layout.tsx pone data-tema en <html> antes de dibujar la página. */
 :root {
   color-scheme: light;
-  --fondo: #fff;
-  --superficie: #f6f5f4;
-  --superficie-fuerte: #eceae8;
-  --linea: #e6e3e0;
-  --borde: #918b86;
-  --texto: #191716;
-  --texto-suave: #67615d;
+  --fondo: #ffe9e4;
+  --superficie: #fff;
+  --superficie-fuerte: #ffd6cd;
+  --linea: #f3cfc7;
+  --borde: #a9746a;
+  --texto: #3a0f09;
+  --texto-suave: #7a4238;
   --error: #b3261e;
-  --error-fondo: #fdf0ee;
+  --error-fondo: #fff;
   --bien: #1b6b3c;
   --bien-fondo: #eaf5ee;
-  --radio: 14px;
-  --sombra: 0 24px 64px rgb(25 23 22 / 18%);
+  --menuzo: #c9291a;
+  --sobre-menuzo: #fff;
+  --destacado: #ffc93c;
+  --sobre-destacado: #3a0f09;
+  --radio: 18px;
+  --sombra: 0 24px 64px rgb(0 0 0 / 18%);
 }
 
 :root[data-tema="oscuro"] {
   color-scheme: dark;
-  --fondo: #121110;
-  --superficie: #1d1b1a;
-  --superficie-fuerte: #2a2826;
-  --linea: #2e2b29;
-  --borde: #7d7671;
-  --texto: #f5f3f1;
-  --texto-suave: #aaa39d;
+  --fondo: #21100d;
+  --superficie: #361c17;
+  --superficie-fuerte: #542f28;
+  --linea: #4d2c25;
+  --borde: #a77c73;
+  --texto: #fff;
+  --texto-suave: #ecc5bc;
   --error: #ff9a8d;
-  --error-fondo: #2e1a17;
+  --error-fondo: #361c17;
   --bien: #86d9a3;
   --bien-fondo: #16271c;
+  --menuzo: #ffc93c;
+  --sobre-menuzo: #3a0f09;
+  --destacado: #542f28;
+  --sobre-destacado: #fff;
   --sombra: 0 24px 64px rgb(0 0 0 / 60%);
+}
+
+/* La portada es de todos los locales, así que no lleva el color de ninguno. */
+:root:has([data-neutro]) {
+  --fondo: #f3f3f2;
+  --superficie: #fff;
+  --superficie-fuerte: #e4e4e2;
+  --texto: #1b1b1a;
+  --texto-suave: #5e5e5b;
+  --menuzo: #1b1b1a;
+}
+
+:root[data-tema="oscuro"]:has([data-neutro]) {
+  --fondo: #131313;
+  --superficie: #212120;
+  --superficie-fuerte: #353533;
+  --texto: #fff;
+  --texto-suave: #bdbdb9;
+  --menuzo: #fff;
 }
 
 * {
@@ -55,8 +82,8 @@ body {
 h1,
 h2,
 h3 {
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-family: var(--fuente-titulos), system-ui, sans-serif;
   text-wrap: balance;
   overflow-wrap: break-word;
 }

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import { Fredoka, Nunito_Sans } from "next/font/google";
 import { ponerTema } from "@/tema";
 import "./globals.css";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--fuente" });
+const fuente = Nunito_Sans({ subsets: ["latin"], variable: "--fuente" });
+const titulos = Fredoka({ subsets: ["latin"], variable: "--fuente-titulos" });
 
 export const metadata: Metadata = {
   title: "Menuzo",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-UY" className={figtree.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="es-UY" className={`${fuente.variable} ${titulos.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Corre antes de dibujar la página, para que no parpadee. */}
         <script dangerouslySetInnerHTML={{ __html: `(${ponerTema})()` }} />

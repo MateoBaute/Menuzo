@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { createContext, type MouseEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import type { Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
@@ -18,6 +19,10 @@ type Entrega = "retiro" | "delivery";
 type Contexto = {
   cantidadDe: (elegido: Elegido) => number;
   cambiar: (elegido: Elegido, cantidad: number) => void;
+  lineas: (Linea & { precio: number | null })[];
+  unidades: number;
+  total: number;
+  abrir: () => void;
 };
 
 const ContextoPedido = createContext<Contexto | null>(null);
@@ -28,7 +33,7 @@ type Props = {
   local: { id: string; nombre: string };
   /** El WhatsApp del local, como lo devuelve numeroWhatsApp. */
   numero: string;
-  productos: Pick<Producto, "id" | "nombre" | "precio" | "opciones" | "agotado">[];
+  productos: Pick<Producto, "id" | "nombre" | "precio" | "opciones" | "foto" | "agotado">[];
   children: ReactNode;
 };
 
@@ -82,8 +87,12 @@ export function Pedido({ local, numero, productos, children }: Props) {
     return producto.opciones?.find(({ nombre }) => nombre === opcion)?.precio ?? null;
   }
 
-  const conPrecio = lineas.map((linea) => ({ ...linea, precio: precioDe(linea) }));
-  const disponibles = conPrecio.flatMap(({ precio, ...linea }) =>
+  const conPrecio = lineas.map((linea) => ({
+    ...linea,
+    precio: precioDe(linea),
+    foto: productos.find(({ id }) => id === linea.producto)?.foto,
+  }));
+  const disponibles = conPrecio.flatMap(({ precio, foto: _, ...linea }) =>
     precio === null ? [] : [{ ...linea, subtotal: precio * linea.cantidad }],
   );
   const total = disponibles.reduce((suma, { subtotal }) => suma + subtotal, 0);
@@ -117,14 +126,20 @@ export function Pedido({ local, numero, productos, children }: Props) {
   }
 
   return (
-    <ContextoPedido value={{ cantidadDe, cambiar }}>
+    <ContextoPedido
+      value={{
+        cantidadDe,
+        cambiar,
+        lineas: conPrecio,
+        unidades,
+        total,
+        abrir: () => dialogo.current?.showModal(),
+      }}
+    >
       {children}
       {lineas.length > 0 && (
         <div className={styles.barra}>
-          <button type="button" onClick={() => dialogo.current?.showModal()}>
-            <span>Ver pedido ({unidades})</span>
-            <span>{formatearPrecio(total)}</span>
-          </button>
+          <VerPedido />
         </div>
       )}
       <dialog
@@ -144,10 +159,12 @@ export function Pedido({ local, numero, productos, children }: Props) {
             </button>
           </div>
           <ul>
-            {conPrecio.map(({ precio, ...linea }) => (
+            {conPrecio.map(({ precio, foto, ...linea }) => (
               <li key={`${linea.producto} ${linea.opcion}`}>
+                {foto && <Image src={foto} alt="" width={76} height={76} />}
                 <div>
-                  <h3>{titulo(linea)}</h3>
+                  <h3>{linea.nombre}</h3>
+                  {linea.opcion && <p>{linea.opcion}</p>}
                   <p>
                     {precio === null
                       ? "Ya no está disponible"
@@ -252,8 +269,64 @@ export function Pedido({ local, numero, productos, children }: Props) {
 
 const titulo = ({ nombre, opcion }: Elegido) => (opcion ? `${nombre} (${opcion})` : nombre);
 
-/** Botón para sumar un producto. Con algo elegido, también deja restar. */
-export function Cantidad({ producto, opcion, nombre }: Elegido) {
+/** Abre el pedido y muestra cuánto lleva. No aparece mientras está vacío. */
+export function VerPedido() {
+  const pedido = useContext(ContextoPedido);
+  if (!pedido || pedido.lineas.length === 0) return null;
+  return (
+    <button type="button" className={styles.ver} onClick={pedido.abrir}>
+      <span className={styles.unidades}>{pedido.unidades}</span>
+      <span>Ver pedido</span>
+      <strong>{formatearPrecio(pedido.total)}</strong>
+    </button>
+  );
+}
+
+/** El pedido siempre a la vista, al costado. Solo en pantallas anchas. */
+export function ResumenPedido() {
+  const pedido = useContext(ContextoPedido);
+  if (!pedido) return null;
+  return (
+    <aside className={styles.resumen} aria-label="Tu pedido">
+      <h2>Tu pedido</h2>
+      {pedido.lineas.length === 0 ? (
+        <p>Tocá el + de un plato para empezar.</p>
+      ) : (
+        <>
+          <ul>
+            {pedido.lineas.map(({ precio, ...linea }) => (
+              <li key={`${linea.producto} ${linea.opcion}`}>
+                <div>
+                  <h3>{linea.nombre}</h3>
+                  {linea.opcion && <p>{linea.opcion}</p>}
+                  <p>
+                    {precio === null
+                      ? "Ya no está disponible"
+                      : formatearPrecio(precio * linea.cantidad)}
+                  </p>
+                </div>
+                {precio !== null && <Cantidad {...linea} />}
+              </li>
+            ))}
+          </ul>
+          <p className={styles.total}>
+            <span>Total</span>
+            <span>{formatearPrecio(pedido.total)}</span>
+          </p>
+          <button type="button" className={styles.enviar} onClick={pedido.abrir}>
+            Continuar
+          </button>
+        </>
+      )}
+    </aside>
+  );
+}
+
+/** Dice cuánto hay en el pedido de cada cosa, o es null si el local no recibe pedidos. */
+export const useCantidad = () => useContext(ContextoPedido)?.cantidadDe ?? null;
+
+/** Botón para sumar un producto. Con algo elegido, también deja restar. Corta: solo dice "+". */
+export function Cantidad({ producto, opcion, nombre, corta }: Elegido & { corta?: boolean }) {
   const pedido = useContext(ContextoPedido);
   // El local no recibe pedidos.
   if (!pedido) return null;
@@ -261,7 +334,7 @@ export function Cantidad({ producto, opcion, nombre }: Elegido) {
   const elegido = { producto, opcion, nombre };
   const cantidad = pedido.cantidadDe(elegido);
   return (
-    <div className={styles.cantidad}>
+    <div className={corta ? `${styles.cantidad} ${styles.corta}` : styles.cantidad}>
       {cantidad > 0 && (
         <>
           <button
@@ -281,7 +354,7 @@ export function Cantidad({ producto, opcion, nombre }: Elegido) {
         disabled={cantidad >= CANTIDAD_MAXIMA}
         onClick={() => pedido.cambiar(elegido, cantidad + 1)}
       >
-        {cantidad > 0 ? "+" : "Agregar"}
+        {cantidad > 0 || corta ? "+" : "Agregar"}
       </button>
     </div>
   );

@@ -2,7 +2,6 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  border-bottom: 1px solid var(--linea);
   background: var(--fondo);
 }
 
@@ -22,9 +21,9 @@
   display: flex;
   align-items: baseline;
   padding: 8px 0;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 24px;
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
 }
 
 .marca::after {
@@ -32,7 +31,7 @@
   height: 6px;
   margin-left: 2px;
   border-radius: 50%;
-  background: #e5482d;
+  background: var(--menuzo);
   content: "";
 }
 
@@ -89,24 +88,29 @@
   display: block;
 }
 
-/* En el celular, los apartados van en un segundo renglón. */
+/* En el celular, los apartados van fijos abajo, al alcance del pulgar. */
 .apartados {
-  display: flex;
-  order: 1;
-  gap: 22px;
-  width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+  display: grid;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--superficie);
 }
 
 .apartados a {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  border-bottom: 2px solid transparent;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 99px;
   color: var(--texto-suave);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -115,7 +119,7 @@
 }
 
 .apartados [aria-current] {
-  border-color: var(--texto);
+  background: var(--fondo);
   color: var(--texto);
 }
 
@@ -123,8 +127,9 @@
   display: grid;
   flex: none;
   place-items: center;
-  border-radius: 24%;
-  font-weight: 700;
+  border-radius: 34%;
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -147,12 +152,20 @@ img.insignia {
 
 @media (min-width: 720px) {
   .apartados {
+    display: flex;
+    position: static;
     flex: 1;
-    order: 0;
-    width: auto;
+    gap: 4px;
+    padding: 0;
+    background: none;
   }
 
   .apartados a {
-    min-height: 60px;
+    min-height: 44px;
+    padding: 0 16px;
+  }
+
+  .apartados [aria-current] {
+    background: var(--superficie);
   }
 }
