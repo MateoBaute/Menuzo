@@ -20,6 +20,10 @@ npm run dev
 
 Después abrí http://localhost:3000.
 
+## Tema claro y oscuro
+
+Toda la web usa el tema del dispositivo hasta que se toca el botón del sol o la luna, y después recuerda lo elegido en ese navegador. Los colores de los dos temas están al principio de `src/app/globals.css`.
+
 ## Panel del dueño
 
 En `/admin`, quien maneja Menuzo ve todos los locales y puede:
@@ -46,7 +50,7 @@ where user_id = (select id from auth.users where email = 'tu@email.com');
 
 Lo que se hace desde este panel pasa por la función `supabase/functions/accesos`, que corre en Supabase y rechaza a quien no escribió el código.
 
-Los colores se cambian en la tabla `locales`: el principal es el fondo del encabezado y conviene oscuro, y el de acento es el de los botones y conviene claro. Los cambios se ven la próxima vez que se abre el menú.
+Los colores se cambian en la tabla `locales`: el principal es el de los botones del menú en el tema claro y conviene oscuro, y el de acento es el de los botones en el tema oscuro y conviene claro. Si el local no tiene logo, se muestra su inicial sobre el color principal. Los cambios se ven la próxima vez que se abre el menú.
 
 ## Panel de los locales
 

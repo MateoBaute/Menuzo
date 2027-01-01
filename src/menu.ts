@@ -45,7 +45,7 @@ const supabase = createClient(
 export async function listarLocales() {
   const { data, error } = await supabase
     .from("locales")
-    .select("ruta, nombre, descripcion, color_principal")
+    .select("ruta, nombre, descripcion, logo, color_principal")
     .order("nombre");
   if (error) throw error;
   return data;

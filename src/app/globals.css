@@ -1,7 +1,35 @@
+/* Los dos temas. El script de layout.tsx pone data-tema en <html> antes de dibujar la página. */
 :root {
-  --texto: #2a1a15;
-  --texto-suave: #6b564e;
-  --linea: #ece2dd;
+  color-scheme: light;
+  --fondo: #fff;
+  --superficie: #f6f5f4;
+  --superficie-fuerte: #eceae8;
+  --linea: #e6e3e0;
+  --borde: #918b86;
+  --texto: #191716;
+  --texto-suave: #67615d;
+  --error: #b3261e;
+  --error-fondo: #fdf0ee;
+  --bien: #1b6b3c;
+  --bien-fondo: #eaf5ee;
+  --radio: 14px;
+  --sombra: 0 24px 64px rgb(25 23 22 / 18%);
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo: #121110;
+  --superficie: #1d1b1a;
+  --superficie-fuerte: #2a2826;
+  --linea: #2e2b29;
+  --borde: #7d7671;
+  --texto: #f5f3f1;
+  --texto-suave: #aaa39d;
+  --error: #ff9a8d;
+  --error-fondo: #2e1a17;
+  --bien: #86d9a3;
+  --bien-fondo: #16271c;
+  --sombra: 0 24px 64px rgb(0 0 0 / 60%);
 }
 
 * {
@@ -11,13 +39,26 @@
 }
 
 html {
+  background: var(--fondo);
+  -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
 }
 
 body {
-  background: #fff;
+  min-height: 100dvh;
+  background: var(--fondo);
   color: var(--texto);
   font: 16px/1.5 var(--fuente), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 ul {
@@ -29,8 +70,17 @@ a {
   text-decoration: none;
 }
 
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::placeholder {
+  color: var(--texto-suave);
+  opacity: 1;
+}
+
 :focus-visible {
-  outline: 3px solid var(--texto);
+  outline: 2px solid var(--texto);
   outline-offset: 2px;
 }
 

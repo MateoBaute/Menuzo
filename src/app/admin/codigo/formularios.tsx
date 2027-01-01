@@ -68,7 +68,7 @@ function DatosClave({ clave }: { clave: Clave }) {
       <section className={styles.categoria}>
         <h2>Desde una computadora</h2>
         <p>En Google Authenticator tocá + y escaneá este código QR.</p>
-        <img src={clave.qr} alt="Código QR con la clave" width={200} height={200} />
+        <img className={styles.qr} src={clave.qr} alt="Código QR con la clave" width={200} height={200} />
       </section>
       <section className={styles.categoria}>
         <h2>Desde este mismo celular</h2>

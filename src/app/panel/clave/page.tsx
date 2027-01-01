@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Marco } from "@/app/marco";
 import styles from "../panel.module.css";
 import { FormularioClave } from "./formulario";
 import { EnlaceVencido } from "./vencido";
@@ -16,17 +17,19 @@ export default async function Clave({ searchParams }: PageProps<"/panel/clave">)
   const vencido = Number(vence) < Date.now();
 
   return (
-    <main className={styles.pagina}>
-      {vencido ? (
-        <EnlaceVencido />
-      ) : typeof tipo === "string" && typeof token === "string" ? (
-        <FormularioClave tipo={tipo} token={token} />
-      ) : (
-        <>
-          <h1>Este enlace está incompleto</h1>
-          <p>Abrilo de nuevo desde el mensaje o pedile uno nuevo a Menuzo.</p>
-        </>
-      )}
-    </main>
+    <Marco>
+      <main className={`${styles.pagina} ${styles.acceso}`}>
+        {vencido ? (
+          <EnlaceVencido />
+        ) : typeof tipo === "string" && typeof token === "string" ? (
+          <FormularioClave tipo={tipo} token={token} />
+        ) : (
+          <>
+            <h1>Este enlace está incompleto</h1>
+            <p>Abrilo de nuevo desde el mensaje o pedile uno nuevo a Menuzo.</p>
+          </>
+        )}
+      </main>
+    </Marco>
   );
 }

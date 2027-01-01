@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Marco } from "@/app/marco";
 import type { Local } from "@/menu";
 import { crearSupabase } from "@/supabase";
 import styles from "../panel.module.css";
@@ -34,23 +35,25 @@ export default async function Datos() {
   const suya = verificacion.data?.email === email ? verificacion.data : null;
 
   return (
-    <main className={styles.pagina}>
-      <h1>Datos del local</h1>
-      {email && !verificacion.error && (
+    <Marco apartado="/panel/datos" conSesion>
+      <main className={`${styles.pagina} ${styles.angosta}`}>
+        <h1>Datos del local</h1>
+        {email && !verificacion.error && (
+          <section className={styles.categoria}>
+            <h2>Tu mail</h2>
+            <VerificarMail
+              email={email}
+              verificado={Boolean(suya?.verificado_en)}
+              pendiente={suya !== null && Date.parse(suya.vence_en) > Date.now()}
+            />
+          </section>
+        )}
         <section className={styles.categoria}>
-          <h2>Tu mail</h2>
-          <VerificarMail
-            email={email}
-            verificado={Boolean(suya?.verificado_en)}
-            pendiente={suya !== null && Date.parse(suya.vence_en) > Date.now()}
-          />
+          <h2>Datos del menú</h2>
+          <p>Es lo que ven tus clientes arriba y abajo del menú.</p>
+          <FormularioDatos local={local} />
         </section>
-      )}
-      <section className={styles.categoria}>
-        <h2>Datos del menú</h2>
-        <p>Es lo que ven tus clientes arriba y abajo del menú.</p>
-        <FormularioDatos local={local} />
-      </section>
-    </main>
+      </main>
+    </Marco>
   );
 }

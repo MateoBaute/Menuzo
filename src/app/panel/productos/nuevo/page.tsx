@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Marco } from "@/app/marco";
 import { crearSupabase } from "@/supabase";
 import styles from "../../panel.module.css";
 import { agregarProducto } from "../acciones";
@@ -20,9 +21,11 @@ export default async function NuevoProducto() {
   if (categorias.length === 0) redirect("/panel");
 
   return (
-    <main className={styles.pagina}>
-      <h1>Agregar producto</h1>
-      <FormularioProducto accion={agregarProducto} categorias={categorias} />
-    </main>
+    <Marco apartado="/panel" conSesion>
+      <main className={`${styles.pagina} ${styles.angosta}`}>
+        <h1>Agregar producto</h1>
+        <FormularioProducto accion={agregarProducto} categorias={categorias} />
+      </main>
+    </Marco>
   );
 }

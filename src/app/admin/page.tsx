@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { Marco } from "@/app/marco";
 import { formatearFecha, hoy, sumarMes } from "@/fechas";
-import { salir } from "../panel/acciones";
 import styles from "../panel/panel.module.css";
 import { exigirDueno } from "./dueno";
 import { CrearEnlace } from "./enlace";
@@ -34,48 +34,50 @@ export default async function Admin() {
   const deBaja = locales.filter((local) => !local.activo);
 
   return (
-    <main className={styles.pagina}>
-      <h1>Panel de Menuzo</h1>
-      <p>Los locales, sus pagos y sus accesos. Solo lo ves vos.</p>
+    <Marco conSesion>
+      <main className={styles.pagina}>
+        <h1>Panel de Menuzo</h1>
+        <p>Los locales, sus pagos y sus accesos. Solo lo ves vos.</p>
 
-      <section className={styles.categoria}>
-        <h2>Locales</h2>
-        {activos.length === 0 && <p>No hay locales activos.</p>}
-        <ul>
-          {activos.map((local) => (
-            <FilaLocal key={local.id} local={local} hoy={fechaDeHoy} />
-          ))}
-        </ul>
-      </section>
+        <div className={styles.columnas}>
+          <div>
+            <section className={styles.categoria}>
+              <h2>Locales</h2>
+              {activos.length === 0 && <p>No hay locales activos.</p>}
+              <ul>
+                {activos.map((local) => (
+                  <FilaLocal key={local.id} local={local} hoy={fechaDeHoy} />
+                ))}
+              </ul>
+            </section>
 
-      {deBaja.length > 0 && (
-        <section className={styles.categoria}>
-          <h2>Dados de baja</h2>
-          <p>Su menú no se ve y no pueden usar su panel. Sus datos siguen guardados.</p>
-          <ul>
-            {deBaja.map((local) => (
-              <FilaLocal key={local.id} local={local} hoy={fechaDeHoy}>
-                <div className={styles.estado}>
-                  <ReactivarLocal local_id={local.id} />
-                  <EliminarLocal local_id={local.id} nombre={local.nombre} />
-                </div>
-              </FilaLocal>
-            ))}
-          </ul>
-        </section>
-      )}
+            {deBaja.length > 0 && (
+              <section className={styles.categoria}>
+                <h2>Dados de baja</h2>
+                <p>Su menú no se ve y no pueden usar su panel. Sus datos siguen guardados.</p>
+                <ul>
+                  {deBaja.map((local) => (
+                    <FilaLocal key={local.id} local={local} hoy={fechaDeHoy}>
+                      <div className={styles.estado}>
+                        <ReactivarLocal local_id={local.id} />
+                        <EliminarLocal local_id={local.id} nombre={local.nombre} />
+                      </div>
+                    </FilaLocal>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
 
-      <section className={styles.categoria}>
-        <h2>Dar de alta un local nuevo</h2>
-        <AltaLocal
-          locales={locales.map(({ id, ruta, nombre, activo }) => ({ id, ruta, nombre, activo }))}
-        />
-      </section>
-
-      <form action={salir} className={styles.salir}>
-        <button className={styles.secundario}>Salir</button>
-      </form>
-    </main>
+          <section className={`${styles.categoria} ${styles.tarjeta}`}>
+            <h2>Dar de alta un local nuevo</h2>
+            <AltaLocal
+              locales={locales.map(({ id, ruta, nombre, activo }) => ({ id, ruta, nombre, activo }))}
+            />
+          </section>
+        </div>
+      </main>
+    </Marco>
   );
 }
 

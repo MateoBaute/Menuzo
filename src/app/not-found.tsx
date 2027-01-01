@@ -1,10 +1,13 @@
 import styles from "./inicio.module.css";
+import { Marco } from "./marco";
 
 export default function NoEncontrado() {
   return (
-    <main className={styles.pagina}>
-      <h1>No encontramos este menú</h1>
-      <p>Revisá que la dirección esté bien escrita o pedile el enlace al local.</p>
-    </main>
+    <Marco>
+      <main className={styles.pagina}>
+        <h1>No encontramos esta página</h1>
+        <p>Revisá que la dirección esté bien escrita o pedile el enlace al local.</p>
+      </main>
+    </Marco>
   );
 }

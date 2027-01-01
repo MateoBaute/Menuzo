@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Marco } from "@/app/marco";
 import type { Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import { crearSupabase } from "@/supabase";
 import { numeroWhatsApp } from "@/whatsapp";
-import { salir } from "./acciones";
 import styles from "./panel.module.css";
 import { cambiarAgotado } from "./productos/acciones";
 
@@ -41,79 +41,79 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
   if (administrador.error) throw administrador.error;
 
   return (
-    <main className={styles.pagina}>
-      {local.data ? (
-        <>
-          <h1>{local.data.nombre}</h1>
-          <p>Estos son los productos de tu local.</p>
-          <nav className={styles.enlaces} aria-label="Tu local">
-            <Link href={`/n/${local.data.ruta}`}>Ver mi menú</Link>
-            <Link href="/panel/datos">Datos del local</Link>
-          </nav>
-          {!numeroWhatsApp(local.data.telefono) && (
-            <section className={styles.falta}>
-              <h2>Falta tu número de WhatsApp</h2>
-              <p>
-                Es obligatorio para recibir pedidos. Hasta que lo cargues, tus clientes ven el menú
-                pero no pueden pedir.
-              </p>
-              <Link href="/panel/datos#whatsapp" className={styles.agregar}>
-                Cargar mi WhatsApp
-              </Link>
-            </section>
-          )}
-          {categorias.data.length > 0 ? (
-            <>
-              <Link href="/panel/productos/nuevo" className={styles.agregar}>
-                Agregar producto
-              </Link>
-              <Link href="/panel/categorias" className={styles.alternativa}>
-                Categorías
-              </Link>
-            </>
-          ) : (
-            <>
-              <p>Para cargar productos, primero creá una categoría.</p>
-              <Link href="/panel/categorias" className={styles.agregar}>
-                Crear una categoría
-              </Link>
-            </>
-          )}
-          <div className={styles.apartados}>
-            {categorias.data.map(({ id, nombre, productos }) => (
-              <details key={id} open={id === abierta}>
-                <summary>
-                  <h2>{nombre}</h2>
-                  <span>{contarProductos(productos.length)}</span>
-                </summary>
-                <ul>
-                  {productos.map((producto) => (
-                    <FilaProducto key={producto.id} producto={producto} />
-                  ))}
-                </ul>
-              </details>
-            ))}
-          </div>
-        </>
-      ) : administrador.data ? (
-        // La base no devuelve el local cuando está dado de baja.
-        <>
-          <h1>Tu local está dado de baja</h1>
-          <p>
-            Tus clientes no ven el menú, pero tus datos siguen guardados. Comunicate con Menuzo para
-            volver a activarlo.
-          </p>
-        </>
-      ) : (
-        <>
-          <h1>Todavía no tenés un local</h1>
-          <p>Tu usuario no está unido a ningún local. Comunicate con Menuzo para que lo sumen.</p>
-        </>
-      )}
-      <form action={salir} className={styles.salir}>
-        <button className={styles.secundario}>Salir</button>
-      </form>
-    </main>
+    <Marco apartado={local.data ? "/panel" : undefined} conSesion>
+      <main className={styles.pagina}>
+        {local.data ? (
+          <>
+            <div className={styles.cabecera}>
+              <div>
+                <h1>{local.data.nombre}</h1>
+                <p>Estos son los productos de tu local.</p>
+              </div>
+              <div className={styles.botonera}>
+                <Link href={`/n/${local.data.ruta}`} className={styles.alternativa}>
+                  Ver mi menú
+                </Link>
+                {categorias.data.length > 0 && (
+                  <Link href="/panel/productos/nuevo" className={styles.agregar}>
+                    Agregar producto
+                  </Link>
+                )}
+              </div>
+            </div>
+            {!numeroWhatsApp(local.data.telefono) && (
+              <section className={styles.falta}>
+                <h2>Falta tu número de WhatsApp</h2>
+                <p>
+                  Es obligatorio para recibir pedidos. Hasta que lo cargues, tus clientes ven el menú
+                  pero no pueden pedir.
+                </p>
+                <Link href="/panel/datos#whatsapp" className={styles.agregar}>
+                  Cargar mi WhatsApp
+                </Link>
+              </section>
+            )}
+            {categorias.data.length === 0 && (
+              <div className={styles.vacio}>
+                <p>Para cargar productos, primero creá una categoría.</p>
+                <Link href="/panel/categorias" className={styles.agregar}>
+                  Crear una categoría
+                </Link>
+              </div>
+            )}
+            <div className={styles.apartados}>
+              {categorias.data.map(({ id, nombre, productos }) => (
+                <details key={id} open={id === abierta}>
+                  <summary>
+                    <h2>{nombre}</h2>
+                    <span>{contarProductos(productos.length)}</span>
+                  </summary>
+                  <ul>
+                    {productos.map((producto) => (
+                      <FilaProducto key={producto.id} producto={producto} />
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </div>
+          </>
+        ) : administrador.data ? (
+          // La base no devuelve el local cuando está dado de baja.
+          <>
+            <h1>Tu local está dado de baja</h1>
+            <p>
+              Tus clientes no ven el menú, pero tus datos siguen guardados. Comunicate con Menuzo para
+              volver a activarlo.
+            </p>
+          </>
+        ) : (
+          <>
+            <h1>Todavía no tenés un local</h1>
+            <p>Tu usuario no está unido a ningún local. Comunicate con Menuzo para que lo sumen.</p>
+          </>
+        )}
+      </main>
+    </Marco>
   );
 }
 
