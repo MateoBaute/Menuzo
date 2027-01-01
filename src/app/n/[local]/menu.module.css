@@ -1,30 +1,8 @@
-/* Todo el menú se tiñe con el color del local. */
 .pagina {
-  --marca: var(--principal);
-  --sobre-marca: var(--sobre-principal);
-  --fondo: color-mix(in srgb, var(--principal) 13%, #fff);
-  --superficie: #fff;
-  --superficie-fuerte: color-mix(in srgb, var(--principal) 22%, #fff);
-  --linea: color-mix(in srgb, var(--principal) 20%, #fff);
-  --borde: color-mix(in srgb, var(--principal) 35%, #777);
-  --texto: color-mix(in srgb, var(--principal) 22%, #0c0605);
-  --texto-suave: color-mix(in srgb, var(--principal) 28%, #443a38);
   display: flow-root;
   min-height: 100dvh;
   background: var(--fondo);
   color: var(--texto);
-}
-
-:global([data-tema="oscuro"]) .pagina {
-  --marca: var(--acento);
-  --sobre-marca: var(--sobre-acento);
-  --fondo: color-mix(in srgb, var(--principal) 16%, #0e0a09);
-  --superficie: color-mix(in srgb, var(--principal) 24%, #1d1615);
-  --superficie-fuerte: color-mix(in srgb, var(--principal) 32%, #332b29);
-  --linea: color-mix(in srgb, var(--principal) 28%, #2c2422);
-  --borde: color-mix(in srgb, var(--principal) 20%, #9a8f8c);
-  --texto: #fff;
-  --texto-suave: color-mix(in srgb, var(--principal) 14%, #e6dedc);
 }
 
 .aviso {

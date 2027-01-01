@@ -729,3 +729,174 @@
     opacity: 0;
   }
 }
+
+/* Elegir los colores del menú. */
+.formulario .combinaciones {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.formulario .combinaciones label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: var(--superficie);
+  cursor: pointer;
+}
+
+.formulario .combinaciones label:has(:checked) {
+  border-color: var(--texto);
+  box-shadow: inset 0 0 0 2px var(--texto);
+}
+
+.combinaciones label:has(:focus-visible) {
+  outline: 2px solid var(--texto);
+  outline-offset: 2px;
+}
+
+.combinaciones input {
+  position: absolute;
+  opacity: 0;
+}
+
+.combinaciones .propia {
+  grid-column: 1 / -1;
+}
+
+.par {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+}
+
+.propios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.formulario .propios input[type="color"] {
+  height: 56px;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.propios input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.propios input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 7px;
+}
+
+.muestras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.muestras figcaption {
+  margin-bottom: 6px;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.muestra {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--linea);
+  border-radius: 22px;
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.muestra > span {
+  justify-self: start;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--segundo);
+  color: var(--sobre-segundo);
+}
+
+.muestra > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+.muestra small {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.muestra b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--marca);
+  color: var(--sobre-marca);
+  font-size: 18px;
+}
+
+.guardado {
+  color: var(--bien);
+  font-weight: 600;
+}
+
+.desplegable.colores {
+  margin-top: 36px;
+}
+
+/* Una franja baja que resalta sin ocupar lugar: verificar el mail es opcional. */
+.desplegable.verificar {
+  overflow: hidden;
+  margin-top: 16px;
+  border-radius: 22px;
+}
+
+.verificar summary {
+  min-height: 44px;
+  margin: 0 -18px;
+  padding: 8px 48px 8px 18px;
+  background: #ffc93c;
+  color: #3a0f09;
+}
+
+.verificar summary:focus-visible {
+  outline-color: #3a0f09;
+  outline-offset: -4px;
+}
+
+.verificar summary::after {
+  right: 22px;
+  border-color: currentColor;
+}
+
+.verificar summary strong {
+  font-size: 15px;
+}
+
+.verificar summary span {
+  color: inherit;
+  font-size: 14px;
+}

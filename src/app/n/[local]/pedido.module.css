@@ -101,8 +101,8 @@
   height: 44px;
   padding: 0 8px;
   border-radius: 99px;
-  background: var(--sobre-marca);
-  color: var(--marca);
+  background: var(--segundo);
+  color: var(--sobre-segundo);
 }
 
 .enviar {

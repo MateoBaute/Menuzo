@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import colores from "@/app/colores.module.css";
 import { Insignia } from "@/app/marco";
 import { BotonTema } from "@/app/tema";
-import { textoSobre } from "@/colores";
+import { variablesDeColores } from "@/colores";
 import { buscarCategorias, buscarLocal } from "@/menu";
 import { numeroWhatsApp } from "@/whatsapp";
 import { AlDia } from "./al-dia";
@@ -27,14 +27,6 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
   const categorias = await buscarCategorias(local.id);
 
   const tieneDatos = local.direccion || local.telefono || local.horarios.length > 0;
-  // En claro, los botones van con el color principal; en oscuro, con el de acento, que resalta más.
-  const colores = {
-    "--principal": local.color_principal,
-    "--sobre-principal": textoSobre(local.color_principal),
-    "--acento": local.color_acento,
-    "--sobre-acento": textoSobre(local.color_acento),
-  } as CSSProperties;
-
   // Sin un número de WhatsApp no hay a dónde mandar pedidos: el menú solo se mira.
   const numero = numeroWhatsApp(local.telefono);
 
@@ -93,7 +85,10 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
   );
 
   return (
-    <div className={styles.pagina} style={colores}>
+    <div
+      className={`${colores.menu} ${styles.pagina}`}
+      style={variablesDeColores(local.color_principal, local.color_acento)}
+    >
       <AlDia />
       {numero ? (
         <Pedido
