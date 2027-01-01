@@ -37,9 +37,8 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
     "--sobre-acento": textoSobre(local.color_acento),
   } as CSSProperties;
 
-  const numero = numeroWhatsApp(local.telefono);
   // Sin un número de WhatsApp no hay a dónde mandar pedidos: el menú solo se mira.
-  const recibePedidos = numero !== null || local.ejemplo;
+  const numero = numeroWhatsApp(local.telefono);
 
   const contenido = (
     <>
@@ -65,7 +64,7 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
           {categorias.length === 0 && (
             <p className={styles.vacio}>Este local todavía está armando su menú.</p>
           )}
-          {categorias.length > 0 && !recibePedidos && (
+          {categorias.length > 0 && !numero && (
             <p className={styles.sinPedidos}>
               Este local todavía no recibe pedidos por WhatsApp. Podés mirar el menú.
             </p>
@@ -108,7 +107,7 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
   return (
     <div className={styles.pagina} style={colores}>
       <AlDia />
-      {recibePedidos ? (
+      {numero ? (
         <Pedido
           local={{ id: local.id, nombre: local.nombre }}
           numero={numero}
