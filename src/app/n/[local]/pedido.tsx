@@ -117,7 +117,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
       : []),
     entrega === "delivery"
       ? `*Delivery*\n📍 ${direccion.trim()}\n¿El envío tiene costo extra?`
-      : "🏪 *Retiro en el local*",
+      : "*Retiro en el local*",
     "¡Muchas gracias!",
   ].join("\n\n");
 
