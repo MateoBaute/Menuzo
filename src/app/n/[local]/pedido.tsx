@@ -19,7 +19,7 @@ type Entrega = "retiro" | "delivery";
 type Contexto = {
   cantidadDe: (elegido: Elegido) => number;
   cambiar: (elegido: Elegido, cantidad: number) => void;
-  lineas: number;
+  lineas: (Linea & { precio: number | null })[];
   unidades: number;
   total: number;
   abrir: () => void;
@@ -130,7 +130,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
       value={{
         cantidadDe,
         cambiar,
-        lineas: lineas.length,
+        lineas: conPrecio,
         unidades,
         total,
         abrir: () => dialogo.current?.showModal(),
@@ -272,20 +272,61 @@ const titulo = ({ nombre, opcion }: Elegido) => (opcion ? `${nombre} (${opcion})
 /** Abre el pedido y muestra cuánto lleva. No aparece mientras está vacío. */
 export function VerPedido() {
   const pedido = useContext(ContextoPedido);
-  if (!pedido || pedido.lineas === 0) return null;
+  if (!pedido || pedido.lineas.length === 0) return null;
   return (
     <button type="button" className={styles.ver} onClick={pedido.abrir}>
-      <span>Ver pedido ({pedido.unidades})</span>
+      <span className={styles.unidades}>{pedido.unidades}</span>
+      <span>Ver pedido</span>
       <strong>{formatearPrecio(pedido.total)}</strong>
     </button>
+  );
+}
+
+/** El pedido siempre a la vista, al costado. Solo en pantallas anchas. */
+export function ResumenPedido() {
+  const pedido = useContext(ContextoPedido);
+  if (!pedido) return null;
+  return (
+    <aside className={styles.resumen} aria-label="Tu pedido">
+      <h2>Tu pedido</h2>
+      {pedido.lineas.length === 0 ? (
+        <p>Tocá el + de un plato para empezar.</p>
+      ) : (
+        <>
+          <ul>
+            {pedido.lineas.map(({ precio, ...linea }) => (
+              <li key={`${linea.producto} ${linea.opcion}`}>
+                <div>
+                  <h3>{linea.nombre}</h3>
+                  {linea.opcion && <p>{linea.opcion}</p>}
+                  <p>
+                    {precio === null
+                      ? "Ya no está disponible"
+                      : formatearPrecio(precio * linea.cantidad)}
+                  </p>
+                </div>
+                {precio !== null && <Cantidad {...linea} />}
+              </li>
+            ))}
+          </ul>
+          <p className={styles.total}>
+            <span>Total</span>
+            <span>{formatearPrecio(pedido.total)}</span>
+          </p>
+          <button type="button" className={styles.enviar} onClick={pedido.abrir}>
+            Continuar
+          </button>
+        </>
+      )}
+    </aside>
   );
 }
 
 /** Dice cuánto hay en el pedido de cada cosa, o es null si el local no recibe pedidos. */
 export const useCantidad = () => useContext(ContextoPedido)?.cantidadDe ?? null;
 
-/** Botón para sumar un producto. Con algo elegido, también deja restar. */
-export function Cantidad({ producto, opcion, nombre }: Elegido) {
+/** Botón para sumar un producto. Con algo elegido, también deja restar. Corta: solo dice "+". */
+export function Cantidad({ producto, opcion, nombre, corta }: Elegido & { corta?: boolean }) {
   const pedido = useContext(ContextoPedido);
   // El local no recibe pedidos.
   if (!pedido) return null;
@@ -293,7 +334,7 @@ export function Cantidad({ producto, opcion, nombre }: Elegido) {
   const elegido = { producto, opcion, nombre };
   const cantidad = pedido.cantidadDe(elegido);
   return (
-    <div className={styles.cantidad}>
+    <div className={corta ? `${styles.cantidad} ${styles.corta}` : styles.cantidad}>
       {cantidad > 0 && (
         <>
           <button
@@ -313,7 +354,7 @@ export function Cantidad({ producto, opcion, nombre }: Elegido) {
         disabled={cantidad >= CANTIDAD_MAXIMA}
         onClick={() => pedido.cambiar(elegido, cantidad + 1)}
       >
-        {cantidad > 0 ? "+" : "Agregar al pedido"}
+        {cantidad > 0 || corta ? "+" : "Agregar"}
       </button>
     </div>
   );

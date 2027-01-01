@@ -39,21 +39,22 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
       <main className={styles.pagina}>
         {local.data ? (
           <>
-            <div className={styles.cabecera}>
-              <div>
-                <h1>{local.data.nombre}</h1>
-                <p>Tocá una foto para editar el producto.</p>
-              </div>
-              <div className={styles.botonera}>
-                <Link href={`/n/${local.data.ruta}`} className={styles.alternativa}>
-                  Ver mi menú
+            <h1>Hola, {local.data.nombre}</h1>
+            <div className={styles.accesos}>
+              {categorias.data.length > 0 && (
+                <Link href="/panel/productos/nuevo" className={styles.nuevo}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Agregar producto
                 </Link>
-                {categorias.data.length > 0 && (
-                  <Link href="/panel/productos/nuevo" className={styles.agregar}>
-                    Agregar producto
-                  </Link>
-                )}
-              </div>
+              )}
+              <Link href={`/n/${local.data.ruta}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+                Ver mi menú
+              </Link>
             </div>
             {!numeroWhatsApp(local.data.telefono) && (
               <section className={styles.falta}>

@@ -1,36 +1,42 @@
 /* Los dos temas. El script de layout.tsx pone data-tema en <html> antes de dibujar la página. */
 :root {
   color-scheme: light;
-  --fondo: #fff;
-  --superficie: #f3f3f5;
-  --superficie-fuerte: #e9e9ec;
-  --linea: #e2e2e6;
-  --borde: #8b8b92;
-  --texto: #111;
-  --texto-suave: #5d5d63;
+  --fondo: #ffe9e4;
+  --superficie: #fff;
+  --superficie-fuerte: #ffd6cd;
+  --linea: #f3cfc7;
+  --borde: #a9746a;
+  --texto: #3a0f09;
+  --texto-suave: #7a4238;
   --error: #b3261e;
-  --error-fondo: #fdf0ee;
+  --error-fondo: #fff;
   --bien: #1b6b3c;
   --bien-fondo: #eaf5ee;
-  --menuzo: #c9341c;
-  --radio: 14px;
+  --menuzo: #c9291a;
+  --sobre-menuzo: #fff;
+  --destacado: #ffc93c;
+  --sobre-destacado: #3a0f09;
+  --radio: 18px;
   --sombra: 0 24px 64px rgb(0 0 0 / 18%);
 }
 
 :root[data-tema="oscuro"] {
   color-scheme: dark;
-  --fondo: #0b0b0c;
-  --superficie: #1a1a1c;
-  --superficie-fuerte: #29292c;
-  --linea: #2c2c30;
-  --borde: #74747b;
+  --fondo: #21100d;
+  --superficie: #361c17;
+  --superficie-fuerte: #542f28;
+  --linea: #4d2c25;
+  --borde: #a77c73;
   --texto: #fff;
-  --texto-suave: #b3b3b8;
+  --texto-suave: #ecc5bc;
   --error: #ff9a8d;
-  --error-fondo: #2e1a17;
+  --error-fondo: #361c17;
   --bien: #86d9a3;
   --bien-fondo: #16271c;
-  --menuzo: #ff7a62;
+  --menuzo: #ffc93c;
+  --sobre-menuzo: #3a0f09;
+  --destacado: #542f28;
+  --sobre-destacado: #fff;
   --sombra: 0 24px 64px rgb(0 0 0 / 60%);
 }
 
@@ -58,7 +64,7 @@ h1,
 h2,
 h3 {
   font-weight: 600;
-  letter-spacing: -0.03em;
+  font-family: var(--fuente-titulos), system-ui, sans-serif;
   text-wrap: balance;
   overflow-wrap: break-word;
 }

@@ -17,7 +17,7 @@ type Props = {
   abierta?: string;
 };
 
-/** Los productos del local en fotos, una categoría por vez. */
+/** Los productos del local, una categoría por vez, con un interruptor para los agotados. */
 export function Vitrina({ categorias, abierta }: Props) {
   const [elegida, setElegida] = useState(abierta);
   const actual = categorias.find(({ id }) => id === elegida) ?? categorias[0];
@@ -36,9 +36,11 @@ export function Vitrina({ categorias, abierta }: Props) {
           </button>
         ))}
       </nav>
-      {actual.productos.length === 0 && (
-        <p className={styles.sinProductos}>Todavía no hay productos en {actual.nombre}.</p>
-      )}
+      <p className={styles.indicacion}>
+        {actual.productos.length === 0
+          ? `Todavía no hay productos en ${actual.nombre}.`
+          : "Tocá un producto para editarlo. Apagá el botón si se agotó."}
+      </p>
       <ul className={styles.vitrina}>
         {actual.productos.map((producto) => (
           <FichaProducto key={producto.id} producto={producto} />
@@ -53,30 +55,23 @@ function FichaProducto({ producto }: { producto: Ficha }) {
   return (
     <li className={agotado ? styles.sinStock : undefined}>
       <Link href={`/panel/productos/${id}`} aria-label={`Editar ${nombre}`}>
-        <span className={styles.marcoFoto}>
-          <Image
-            src={foto}
-            alt=""
-            width={480}
-            height={480}
-            sizes="(min-width: 720px) 250px, 46vw"
-          />
-          {agotado && <strong>Agotado</strong>}
+        <Image src={foto} alt="" width={64} height={64} />
+        <span>
+          <strong>{nombre}</strong>
+          {agotado
+            ? "Agotado"
+            : opciones
+              ? `Desde ${formatearPrecio(Math.min(...opciones.map((opcion) => opcion.precio)))}`
+              : formatearPrecio(precio ?? 0)}
         </span>
-        <h2>{nombre}</h2>
-        <p>
-          {opciones
-            ? `Desde ${formatearPrecio(Math.min(...opciones.map((opcion) => opcion.precio)))}`
-            : formatearPrecio(precio ?? 0)}
-        </p>
       </Link>
       <form action={cambiarAgotado.bind(null, id, !agotado)}>
         <button
-          className={styles.secundario}
-          aria-label={agotado ? `Marcar ${nombre} disponible` : `Marcar ${nombre} agotado`}
-        >
-          {agotado ? "Marcar disponible" : "Marcar agotado"}
-        </button>
+          className={styles.interruptor}
+          role="switch"
+          aria-checked={!agotado}
+          aria-label={`${nombre}: disponible`}
+        />
       </form>
     </li>
   );

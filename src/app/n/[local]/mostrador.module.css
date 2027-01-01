@@ -1,0 +1,352 @@
+.mostrador {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px;
+  padding: 0 12px 0 8px;
+}
+
+/* Las categorías acompañan al bajar. */
+.costado {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+.costado ul {
+  display: grid;
+  gap: 4px;
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding: 8px 0 100px;
+  scrollbar-width: none;
+}
+
+.costado a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 2px;
+  border-radius: 22px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.costado a span {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.costado a:focus-visible {
+  outline-offset: -3px;
+}
+
+.costado [aria-current] {
+  background: var(--superficie);
+}
+
+.costado img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.categoria {
+  padding-top: 8px;
+  scroll-margin-top: 4px;
+}
+
+.categoria + .categoria {
+  padding-top: 28px;
+}
+
+.categoria h2 {
+  padding: 0 6px;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.categoria h2 + p {
+  padding: 0 6px;
+  color: var(--texto-suave);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.categoria ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 124px), 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cuadro {
+  position: relative;
+  min-width: 0;
+  padding: 8px 8px 14px;
+  border-radius: 24px;
+  background: var(--superficie);
+}
+
+.foto {
+  position: relative;
+}
+
+.foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: var(--fondo);
+  object-fit: cover;
+}
+
+.foto p {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.agotado .foto img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.cuadro h3 {
+  margin: 16px 6px 0;
+  font-size: 17px;
+  line-height: 1.18;
+}
+
+.cuadro h3 button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.cuadro h3 button::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  content: "";
+}
+
+.cuadro h3 button:focus-visible {
+  outline: 0;
+}
+
+.cuadro h3 button:focus-visible::after {
+  outline: 2px solid var(--texto);
+}
+
+.precio {
+  margin: 3px 6px 0;
+  color: var(--texto-suave);
+  font-size: 15px;
+}
+
+/* El botón de sumar monta sobre la esquina de la foto. */
+.sumar {
+  display: flex;
+  position: absolute;
+  top: 8px;
+  right: 2px;
+  left: 8px;
+  z-index: 1;
+  align-items: flex-end;
+  justify-content: flex-end;
+  aspect-ratio: 1;
+  margin-right: 6px;
+  pointer-events: none;
+}
+
+.sumar > * {
+  margin: 0 -6px -14px 0;
+  pointer-events: auto;
+}
+
+.sumar > button {
+  min-width: 48px;
+  height: 48px;
+  border: 4px solid var(--superficie);
+  border-radius: 99px;
+  background: var(--marca);
+  color: var(--sobre-marca);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ficha {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  border: 0;
+  border-radius: 32px 32px 0 0;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+  overscroll-behavior: contain;
+}
+
+.ficha::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.contenido {
+  padding: 12px 12px calc(14px + env(safe-area-inset-bottom));
+}
+
+.contenido .foto img {
+  height: min(30dvh, 340px);
+  aspect-ratio: auto;
+  border-radius: 24px;
+}
+
+.contenido h2 {
+  margin: 16px 8px 0;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.descripcion {
+  margin: 6px 8px 0;
+  color: var(--texto-suave);
+}
+
+.contenido ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.contenido li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 30px;
+  background: var(--fondo);
+}
+
+.contenido li > div:first-child {
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.contenido li span,
+.contenido li strong {
+  display: block;
+}
+
+.listo {
+  display: block;
+  min-height: 48px;
+  margin: 10px auto 0;
+  padding: 0 24px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@media (min-width: 560px) {
+  .ficha {
+    margin: auto;
+    border-radius: 32px;
+  }
+}
+
+@media (min-width: 700px) {
+  .mostrador {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 20px;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  .costado a {
+    flex-direction: row;
+    gap: 12px;
+    padding: 8px 16px 8px 8px;
+    border-radius: 36px;
+    font-family: var(--fuente-titulos);
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .costado img {
+    flex: none;
+  }
+
+  .costado a span {
+    min-width: 0;
+  }
+
+  .categoria h2 {
+    font-size: 28px;
+  }
+
+  .categoria ul {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+  }
+
+  .cuadro h3 {
+    font-size: 19px;
+  }
+}
+
+/* Con más lugar, el pedido queda siempre a la vista. */
+@media (min-width: 1080px) {
+  .mostrador:has(aside) {
+    grid-template-columns: 200px minmax(0, 1fr) 320px;
+  }
+}
+
+@media (hover: hover) {
+  .costado a:hover {
+    background: var(--superficie);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ficha[open] {
+    animation: subir 0.2s ease-out;
+  }
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}

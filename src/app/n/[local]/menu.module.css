@@ -1,39 +1,46 @@
+/* Todo el menú se tiñe con el color del local. */
 .pagina {
   --marca: var(--principal);
   --sobre-marca: var(--sobre-principal);
+  --fondo: color-mix(in srgb, var(--principal) 13%, #fff);
+  --superficie: #fff;
+  --superficie-fuerte: color-mix(in srgb, var(--principal) 22%, #fff);
+  --linea: color-mix(in srgb, var(--principal) 20%, #fff);
+  --borde: color-mix(in srgb, var(--principal) 35%, #777);
+  --texto: color-mix(in srgb, var(--principal) 22%, #0c0605);
+  --texto-suave: color-mix(in srgb, var(--principal) 28%, #443a38);
+  display: flow-root;
+  min-height: 100dvh;
+  background: var(--fondo);
+  color: var(--texto);
 }
 
 :global([data-tema="oscuro"]) .pagina {
   --marca: var(--acento);
   --sobre-marca: var(--sobre-acento);
-}
-
-/* Lo que ocupan los avisos de arriba, para que el plato entre igual en la pantalla. */
-.pagina:has(.aviso) {
-  --avisos: 33px;
-}
-
-.pagina:has(.aviso + .aviso) {
-  --avisos: 60px;
+  --fondo: color-mix(in srgb, var(--principal) 16%, #0e0a09);
+  --superficie: color-mix(in srgb, var(--principal) 24%, #1d1615);
+  --superficie-fuerte: color-mix(in srgb, var(--principal) 32%, #332b29);
+  --linea: color-mix(in srgb, var(--principal) 28%, #2c2422);
+  --borde: color-mix(in srgb, var(--principal) 20%, #9a8f8c);
+  --texto: #fff;
+  --texto-suave: color-mix(in srgb, var(--principal) 14%, #e6dedc);
 }
 
 .aviso {
-  padding: 6px 20px;
-  background: var(--superficie);
+  padding: 8px 20px 0;
   color: var(--texto-suave);
   font-size: 14px;
   text-align: center;
-}
-
-.aviso + .aviso {
-  padding-top: 0;
 }
 
 .encabezado {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 10px 2px 20px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 14px 12px 8px;
 }
 
 .encabezado > div {
@@ -42,53 +49,67 @@
 }
 
 .encabezado h1 {
-  font-size: 20px;
-  line-height: 1.15;
+  font-size: clamp(26px, 4vw, 44px);
+  line-height: 1.05;
 }
 
 .encabezado a {
   display: inline-block;
-  padding: 3px 0 7px;
+  padding: 4px 0 8px;
   color: var(--texto-suave);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.2;
   text-decoration: underline;
   text-decoration-color: var(--borde);
   text-underline-offset: 3px;
 }
 
-.vacio {
-  padding: 48px 20px 80px;
-  font-size: 22px;
+.encabezado > button {
+  background: var(--superficie);
+}
+
+.sinProductos {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px;
+}
+
+.sinProductos main {
+  padding: 40px 24px;
+  border-radius: 28px;
+  background: var(--superficie);
+  font-size: 20px;
+  text-align: center;
 }
 
 .pie {
-  border-top: 1px solid var(--linea);
+  margin: 28px 0 16px;
+  padding: 22px 20px;
+  border-radius: 28px;
+  background: var(--superficie);
 }
 
 .pie > div {
   display: grid;
-  gap: 24px;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 36px 20px 48px;
+  gap: 20px;
 }
 
 .pie h2 {
-  margin-bottom: 8px;
-  font-size: 20px;
+  margin-bottom: 6px;
+  font-size: 22px;
+}
+
+.pie p {
+  overflow-wrap: anywhere;
 }
 
 .pie dl div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--linea);
-}
-
-.pie dl div:last-child {
-  border-bottom: 0;
+  gap: 0 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--linea);
 }
 
 .pie dt {
@@ -96,31 +117,21 @@
 }
 
 .pie dd {
-  font-weight: 600;
-  text-align: right;
+  font-weight: 700;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   .encabezado {
-    padding: 0;
+    padding: 24px 28px 16px;
   }
 
-  .encabezado h1 {
-    font-size: 24px;
-  }
-
-  /* A la derecha va el botón para ver el pedido. */
-  .encabezado > div {
-    padding-right: 230px;
-  }
-
-  .vacio {
-    padding: 80px 40px;
+  .pie {
+    margin-bottom: 28px;
+    padding: 28px;
   }
 
   .pie > div {
-    grid-template-columns: 1fr minmax(0, 420px);
-    max-width: none;
-    padding: 56px clamp(32px, 4vw, 72px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
   }
 }

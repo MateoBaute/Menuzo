@@ -21,9 +21,9 @@
   display: flex;
   align-items: baseline;
   padding: 8px 0;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 24px;
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
 }
 
 .marca::after {
@@ -97,19 +97,20 @@
   left: 0;
   z-index: 5;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--linea);
-  background: var(--fondo);
+  gap: 4px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--superficie);
 }
 
 .apartados a {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 60px;
+  min-height: 48px;
+  border-radius: 99px;
   color: var(--texto-suave);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -118,15 +119,17 @@
 }
 
 .apartados [aria-current] {
-  color: var(--menuzo);
+  background: var(--fondo);
+  color: var(--texto);
 }
 
 .insignia {
   display: grid;
   flex: none;
   place-items: center;
-  border-radius: 24%;
-  font-weight: 700;
+  border-radius: 34%;
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -152,8 +155,17 @@ img.insignia {
     display: flex;
     position: static;
     flex: 1;
-    gap: 26px;
+    gap: 4px;
     padding: 0;
-    border: 0;
+    background: none;
+  }
+
+  .apartados a {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+
+  .apartados [aria-current] {
+    background: var(--superficie);
   }
 }
