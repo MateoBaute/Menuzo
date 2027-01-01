@@ -2,7 +2,9 @@
 
 import { calcularVencimiento } from "@/enlaces";
 import { llamarFuncion } from "@/funciones";
+import { type EstadoColores, leerColores } from "../panel/colores";
 import { refrescar } from "../panel/refrescar";
+import { exigirDueno } from "./dueno";
 
 export type Acceso = { email: string; tipo: "invite" | "recovery"; token: string };
 export type EstadoAcceso = { error: string } | { acceso: Acceso; vence: number } | null;
@@ -56,4 +58,27 @@ export async function crearEnlace(
 ): Promise<EstadoAcceso> {
   const respuesta = await pedir<Acceso>({ accion: "enlace", local_id, email: datos.get("email") });
   return "error" in respuesta ? respuesta : { acceso: respuesta.datos, vence: calcularVencimiento() };
+}
+
+/** No pasa por la función: los permisos de la base dejan que el dueño cambie solo los suyos. */
+export async function guardarMisColores(
+  _anterior: EstadoColores,
+  datos: FormData,
+): Promise<EstadoColores> {
+  const colores = leerColores(datos);
+  if (!colores) return { error: "Elegí los dos colores." };
+
+  const { supabase, dueno } = await exigirDueno();
+  const { data, error } = await supabase
+    .from("duenos")
+    .update(colores)
+    .eq("usuario_id", dueno.usuario_id)
+    .select("usuario_id");
+  // Si falta el código del celular, la base no da error: no cambia ninguna fila.
+  if (error || data.length === 0) {
+    console.error("No se pudieron guardar los colores del dueño:", error);
+    return { error: "No pudimos guardar los colores. Probá de nuevo." };
+  }
+  refrescar();
+  return { guardados: true };
 }

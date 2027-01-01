@@ -864,6 +864,7 @@
 }
 
 .desplegable.colores {
+  max-width: 600px;
   margin-top: 36px;
 }
 

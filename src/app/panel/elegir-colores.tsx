@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { type ReactNode, startTransition, useActionState, useState } from "react";
 import temas from "@/app/colores.module.css";
 import { COMBINACIONES, variablesDeColores } from "@/colores";
-import styles from "../panel.module.css";
-import { guardarColores } from "./acciones";
+import type { EstadoColores } from "./colores";
+import styles from "./panel.module.css";
 
 type Colores = { principal: string; acento: string };
 
@@ -21,8 +20,16 @@ function Par({ principal, acento }: Colores) {
   );
 }
 
-export function FormularioColores({ ruta, ...guardados }: Colores & { ruta: string }) {
-  const [estado, enviar, enviando] = useActionState(guardarColores, null);
+type Props = {
+  local: { color_principal: string; color_acento: string };
+  accion: (anterior: EstadoColores, datos: FormData) => Promise<EstadoColores>;
+  /** El aviso de que se guardaron. */
+  children: ReactNode;
+};
+
+export function ElegirColores({ local, accion, children }: Props) {
+  const guardados = { principal: local.color_principal, acento: local.color_acento };
+  const [estado, enviar, enviando] = useActionState(accion, null);
   const [colores, setColores] = useState<Colores>(guardados);
   const [elegida, setElegida] = useState(
     () =>
@@ -108,10 +115,7 @@ export function FormularioColores({ ruta, ...guardados }: Colores & { ruta: stri
       )}
       {estado && "guardados" in estado && sinCambios && !enviando && (
         <p role="status" className={styles.guardado}>
-          Listo, tu menú ya tiene estos colores.{" "}
-          <Link href={`/n/${ruta}`} className={styles.volver}>
-            Ver mi menú
-          </Link>
+          {children}
         </p>
       )}
       <button disabled={enviando}>{enviando ? "Guardando…" : "Guardar colores"}</button>

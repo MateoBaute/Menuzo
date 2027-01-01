@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Marco } from "@/app/marco";
 import type { Local } from "@/menu";
 import { crearSupabase } from "@/supabase";
+import { ElegirColores } from "../elegir-colores";
 import styles from "../panel.module.css";
-import { FormularioColores } from "./colores";
+import { guardarColores } from "./acciones";
 import { FormularioDatos } from "./formulario";
 import { VerificarMail } from "./mail";
 
@@ -57,11 +59,12 @@ export default async function Datos() {
               <strong>Colores del menú</strong>
               <span>Elegí los de tu local</span>
             </summary>
-            <FormularioColores
-              ruta={local.ruta}
-              principal={local.color_principal}
-              acento={local.color_acento}
-            />
+            <ElegirColores local={local} accion={guardarColores}>
+              Listo, tu menú y tu panel ya tienen estos colores.{" "}
+              <Link href={`/n/${local.ruta}`} className={styles.volver}>
+                Ver mi menú
+              </Link>
+            </ElegirColores>
           </details>
         </div>
       </main>
