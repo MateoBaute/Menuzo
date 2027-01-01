@@ -18,7 +18,7 @@ export function numeroWhatsApp(telefono: string | null) {
 export const NUMERO_INVALIDO =
   "Revisá el número de WhatsApp. Escribilo como 099 123 456 o, si es de otro país, con + y el código del país.";
 
-/** Abre WhatsApp con el mensaje escrito. Sin número, WhatsApp pregunta a quién mandarlo. */
-export function enlaceWhatsApp(numero: string | null, mensaje: string) {
-  return `https://wa.me/${numero ?? ""}?text=${encodeURIComponent(mensaje)}`;
+/** Abre WhatsApp con el mensaje escrito para ese número. */
+export function enlaceWhatsApp(numero: string, mensaje: string) {
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { Marco } from "@/app/marco";
 import { crearSupabase } from "@/supabase";
 import styles from "../../panel.module.css";
 import { editarProducto } from "../acciones";
@@ -28,14 +29,16 @@ export default async function EditarProducto({ params }: PageProps<"/panel/produ
   if (!producto.data) notFound();
 
   return (
-    <main className={styles.pagina}>
-      <h1>Editar producto</h1>
-      <FormularioProducto
-        accion={editarProducto.bind(null, id)}
-        categorias={categorias.data}
-        producto={producto.data}
-      />
-      <BorrarProducto id={id} nombre={producto.data.nombre} />
-    </main>
+    <Marco apartado="/panel" conSesion>
+      <main className={`${styles.pagina} ${styles.angosta}`}>
+        <h1>Editar producto</h1>
+        <FormularioProducto
+          accion={editarProducto.bind(null, id)}
+          categorias={categorias.data}
+          producto={producto.data}
+        />
+        <BorrarProducto id={id} nombre={producto.data.nombre} />
+      </main>
+    </Marco>
   );
 }

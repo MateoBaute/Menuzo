@@ -26,8 +26,8 @@ const esLaMisma = (a: Elegido, b: Elegido) => a.producto === b.producto && a.opc
 
 type Props = {
   local: { id: string; nombre: string };
-  /** Sin número, WhatsApp pregunta a quién mandarlo. Se usa en los locales de ejemplo. */
-  numero: string | null;
+  /** El WhatsApp del local, como lo devuelve numeroWhatsApp. */
+  numero: string;
   productos: Pick<Producto, "id" | "nombre" | "precio" | "opciones" | "agotado">[];
   children: ReactNode;
 };
@@ -237,9 +237,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
                 Finalizar y enviar pedido
               </a>
               <p className={styles.ayuda}>
-                {numero
-                  ? "Se abre WhatsApp con el pedido escrito. Falta que toques enviar."
-                  : "Este local es un ejemplo: WhatsApp te va a preguntar a quién mandarle el pedido."}
+                Se abre WhatsApp con el pedido escrito. Falta que toques enviar.
               </p>
             </>
           )}

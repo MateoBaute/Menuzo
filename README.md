@@ -20,6 +20,10 @@ npm run dev
 
 Después abrí http://localhost:3000.
 
+## Tema claro y oscuro
+
+Toda la web usa el tema del dispositivo hasta que se toca el botón del sol o la luna, y después recuerda lo elegido en ese navegador. Los colores de los dos temas están al principio de `src/app/globals.css`.
+
 ## Panel del dueño
 
 En `/admin`, quien maneja Menuzo ve todos los locales y puede:
@@ -46,7 +50,7 @@ where user_id = (select id from auth.users where email = 'tu@email.com');
 
 Lo que se hace desde este panel pasa por la función `supabase/functions/accesos`, que corre en Supabase y rechaza a quien no escribió el código.
 
-Los colores se cambian en la tabla `locales`: el principal es el fondo del encabezado y conviene oscuro, y el de acento es el de los botones y conviene claro. Los cambios se ven la próxima vez que se abre el menú.
+Los colores se cambian en la tabla `locales`: el principal es el de los botones del menú en el tema claro y conviene oscuro, y el de acento es el de los botones en el tema oscuro y conviene claro. Si el local no tiene logo, se muestra su inicial sobre el color principal. Los cambios se ven la próxima vez que se abre el menú.
 
 ## Panel de los locales
 
@@ -67,7 +71,7 @@ Para usar otro servicio, como Resend, también se cargan `SMTP_SERVIDOR` y `SMTP
 
 En el menú, el cliente arma un pedido y el botón "Finalizar y enviar pedido" abre WhatsApp con el mensaje escrito para el local. No se cobra ni se guarda nada en la base.
 
-El pedido va al teléfono de los datos del local, que tiene que ser un celular uruguayo (`099 123 456`) o un número con `+` y código de país. Es obligatorio para guardar los datos del local. Si un local todavía no lo cargó, su menú se ve sin botones para pedir, con un aviso para el cliente, y el panel se lo reclama. En los locales de ejemplo, WhatsApp pregunta a quién mandarlo.
+El pedido va al teléfono de los datos del local, que tiene que ser un celular uruguayo (`099 123 456`) o un número con `+` y código de país. Es obligatorio para guardar los datos del local. Si un local todavía no lo cargó, su menú se ve sin botones para pedir, con un aviso para el cliente, y el panel se lo reclama. Los locales de ejemplo siguen la misma regla.
 
 El cliente elige entre retirar y delivery. En delivery la dirección es obligatoria, va como texto, y el mensaje le pregunta al local si el envío tiene costo extra. "Usar mi ubicación actual" la completa con la puerta más cercana según el [servicio público de direcciones de Uruguay](https://direcciones.ide.uy), que es gratuito y no pide clave. El navegador le manda la ubicación directo a ese servicio y Menuzo no la guarda.
 

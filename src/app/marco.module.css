@@ -1,0 +1,158 @@
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--linea);
+  background: var(--fondo);
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 32px;
+  max-width: 1080px;
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.marca {
+  display: flex;
+  align-items: baseline;
+  padding: 8px 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.marca::after {
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: #e5482d;
+  content: "";
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: -10px;
+}
+
+.acciones > a,
+.salir {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tema {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.tema svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sol,
+:global([data-tema="oscuro"]) .luna {
+  display: none;
+}
+
+:global([data-tema="oscuro"]) .sol {
+  display: block;
+}
+
+/* En el celular, los apartados van en un segundo renglón. */
+.apartados {
+  display: flex;
+  order: 1;
+  gap: 22px;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.apartados a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  color: var(--texto-suave);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.apartados a:focus-visible {
+  outline-offset: -2px;
+}
+
+.apartados [aria-current] {
+  border-color: var(--texto);
+  color: var(--texto);
+}
+
+.insignia {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 24%;
+  font-weight: 700;
+  line-height: 1;
+}
+
+img.insignia {
+  background: #fff;
+  object-fit: contain;
+}
+
+@media (hover: hover) {
+  .acciones > a:hover,
+  .salir:hover,
+  .apartados a:hover {
+    color: var(--texto);
+  }
+
+  .tema:hover {
+    background: var(--superficie);
+  }
+}
+
+@media (min-width: 720px) {
+  .apartados {
+    flex: 1;
+    order: 0;
+    width: auto;
+  }
+
+  .apartados a {
+    min-height: 60px;
+  }
+}
