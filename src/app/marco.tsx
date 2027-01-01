@@ -5,6 +5,7 @@ import { textoSobre } from "@/colores";
 import styles from "./marco.module.css";
 import { salir } from "./panel/acciones";
 import { BotonTema } from "./tema";
+import { Tinte } from "./tinte";
 
 const APARTADOS = [
   { href: "/panel", nombre: "Productos" },
@@ -16,14 +17,16 @@ type Props = {
   /** El apartado del panel del local en el que se está. Sin esto no se muestran los apartados. */
   apartado?: "/panel" | "/panel/categorias" | "/panel/datos";
   conSesion?: boolean;
+  /** Para usar los colores de un local. Sin esto van los de Menuzo. */
+  colores?: { color_principal: string; color_acento: string } | null;
   /** Va a la derecha, antes del botón del tema. */
   accion?: ReactNode;
   children: ReactNode;
 };
 
 /** La barra de arriba de todas las pantallas de Menuzo. El menú de cada local no la usa. */
-export function Marco({ apartado, conSesion, accion, children }: Props) {
-  return (
+export function Marco({ apartado, conSesion, colores, accion, children }: Props) {
+  const pantalla = (
     <>
       <header className={styles.barra}>
         <div className={styles.fila}>
@@ -52,6 +55,12 @@ export function Marco({ apartado, conSesion, accion, children }: Props) {
       </header>
       {children}
     </>
+  );
+  if (!colores) return pantalla;
+  return (
+    <Tinte local={colores} className={styles.delLocal}>
+      {pantalla}
+    </Tinte>
   );
 }
 

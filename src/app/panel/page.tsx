@@ -18,7 +18,7 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
 
   // Los permisos de la base hacen que cada administrador reciba solo lo de su local.
   const [local, categorias, administrador, dueno] = await Promise.all([
-    supabase.from("locales").select("nombre, ruta, telefono").maybeSingle(),
+    supabase.from("locales").select("nombre, ruta, telefono, color_principal, color_acento").maybeSingle(),
     supabase
       .from("categorias")
       .select("id, nombre, productos(id, nombre, precio, opciones, foto, agotado)")
@@ -35,7 +35,7 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
   if (administrador.error) throw administrador.error;
 
   return (
-    <Marco apartado={local.data ? "/panel" : undefined} conSesion>
+    <Marco apartado={local.data ? "/panel" : undefined} conSesion colores={local.data}>
       <main className={styles.pagina}>
         {local.data ? (
           <>
