@@ -113,7 +113,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
     ].join("\n"),
     `💵 *Total: ${formatearPrecio(total)}*`,
     ...(aclaracion.trim()
-      ? [`📝 *Aclaraciones*\n${aclaracion.trim().replace(/^/gm, "> ")}`]
+      ? [`*Aclaraciones*\n${aclaracion.trim().replace(/^/gm, "> ")}`]
       : []),
     entrega === "delivery"
       ? `*Delivery*\n📍 ${direccion.trim()}\n¿El envío tiene costo extra?`
