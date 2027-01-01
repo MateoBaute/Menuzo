@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { esColor } from "@/colores";
 import { llamarFuncion } from "@/funciones";
 import type { Horario } from "@/menu";
 import { crearSupabase } from "@/supabase";
 import { NUMERO_INVALIDO, numeroWhatsApp } from "@/whatsapp";
+import { type EstadoColores, leerColores } from "../colores";
 import { borrarFoto, leerFoto, subirFoto } from "../fotos";
 import { refrescar } from "../refrescar";
 
@@ -68,24 +68,18 @@ export async function guardarDatos(
   redirect("/panel");
 }
 
-export type EstadoColores = { error: string } | { guardados: true } | null;
-
 export async function guardarColores(
   _anterior: EstadoColores,
   datos: FormData,
 ): Promise<EstadoColores> {
-  const color_principal = String(datos.get("principal") ?? "");
-  const color_acento = String(datos.get("acento") ?? "");
-  if (!esColor(color_principal) || !esColor(color_acento)) return { error: "Elegí los dos colores." };
+  const colores = leerColores(datos);
+  if (!colores) return { error: "Elegí los dos colores." };
 
   const supabase = await crearSupabase();
   const { data: actual } = await supabase.from("locales").select("id").maybeSingle();
   if (!actual) return { error: "No pudimos encontrar tu local. Probá de nuevo." };
 
-  const { error } = await supabase
-    .from("locales")
-    .update({ color_principal, color_acento })
-    .eq("id", actual.id);
+  const { error } = await supabase.from("locales").update(colores).eq("id", actual.id);
   if (error) {
     console.error("No se pudieron guardar los colores del local:", error);
     return { error: "No pudimos guardar los colores. Probá de nuevo." };

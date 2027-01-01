@@ -1,4 +1,16 @@
+import { esColor } from "@/colores";
 import type { crearSupabase } from "@/supabase";
+
+export type EstadoColores = { error: string } | { guardados: true } | null;
+
+/** Los dos colores que manda ElegirColores, o null si alguno no sirve. */
+export function leerColores(datos: FormData) {
+  const color_principal = String(datos.get("principal") ?? "");
+  const color_acento = String(datos.get("acento") ?? "");
+  return esColor(color_principal) && esColor(color_acento)
+    ? { color_principal, color_acento }
+    : null;
+}
 
 /** Los colores del local de quien entró, para pasárselos a Marco. */
 export async function buscarColores(supabase: Awaited<ReturnType<typeof crearSupabase>>) {

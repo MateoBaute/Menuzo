@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Marco } from "@/app/marco";
 import { formatearFecha, hoy, sumarMes } from "@/fechas";
+import { ElegirColores } from "../panel/elegir-colores";
 import styles from "../panel/panel.module.css";
+import { guardarMisColores } from "./acciones";
 import { exigirDueno } from "./dueno";
 import { CrearEnlace } from "./enlace";
 import { AltaLocal, BajaLocal, EliminarLocal, Pago, ReactivarLocal } from "./formularios";
@@ -21,7 +23,7 @@ type Local = {
 };
 
 export default async function Admin() {
-  const { supabase, conCodigo } = await exigirDueno();
+  const { supabase, dueno, conCodigo } = await exigirDueno();
   if (!conCodigo) redirect("/admin/codigo");
 
   const { data: locales, error } = await supabase.functions.invoke<Local[]>("accesos", {
@@ -34,7 +36,7 @@ export default async function Admin() {
   const deBaja = locales.filter((local) => !local.activo);
 
   return (
-    <Marco conSesion>
+    <Marco conSesion colores={dueno}>
       <main className={styles.pagina}>
         <h1>Panel de Menuzo</h1>
         <p>Los locales, sus pagos y sus accesos. Solo lo ves vos.</p>
@@ -75,6 +77,18 @@ export default async function Admin() {
               locales={locales.map(({ id, ruta, nombre, activo }) => ({ id, ruta, nombre, activo }))}
             />
           </section>
+        </div>
+
+        <div className={`${styles.desplegable} ${styles.colores}`}>
+          <details>
+            <summary>
+              <strong>Colores de tu panel</strong>
+              <span>Solo cambian lo que ves vos</span>
+            </summary>
+            <ElegirColores local={dueno} accion={guardarMisColores}>
+              Listo, tu panel ya tiene estos colores.
+            </ElegirColores>
+          </details>
         </div>
       </main>
     </Marco>

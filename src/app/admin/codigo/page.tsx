@@ -8,14 +8,14 @@ import { Activar, FormularioCodigo } from "./formularios";
 export const metadata: Metadata = { title: "Código de acceso | Menuzo", robots: { index: false } };
 
 export default async function Codigo() {
-  const { supabase, conCodigo } = await exigirDueno();
+  const { supabase, dueno, conCodigo } = await exigirDueno();
   if (conCodigo) redirect("/admin");
 
   const { data: factores, error } = await supabase.auth.mfa.listFactors();
   if (error) throw error;
 
   return (
-    <Marco conSesion>
+    <Marco conSesion colores={dueno}>
       <main className={`${styles.pagina} ${styles.acceso}`}>
         {factores.totp.length > 0 ? (
           <>
