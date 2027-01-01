@@ -52,7 +52,7 @@ Lo que se hace desde este panel pasa por la función `supabase/functions/accesos
 
 ## Panel de los locales
 
-En `/panel` entra el administrador de cada local con su email y contraseña, y maneja sus productos, categorías y datos. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Las fotos y los logos se guardan en Supabase Storage, en `fotos`.
+En `/panel` entra el administrador de cada local con su email y contraseña, y maneja sus productos, pedidos, categorías y datos. La base de datos y los usuarios están en Supabase, y `supabase/migrations/` tiene las tablas y los permisos. Las fotos y los logos se guardan en Supabase Storage, en `fotos`.
 
 ### Colores del menú
 
@@ -71,7 +71,9 @@ Para usar otro servicio, como Resend, también se cargan `SMTP_SERVIDOR` y `SMTP
 
 ## Pedidos por WhatsApp
 
-En el menú, el cliente arma un pedido y el botón "Finalizar y enviar pedido" abre WhatsApp con el mensaje escrito para el local. No se cobra ni se guarda nada en la base.
+En el menú, el cliente arma un pedido y el botón "Finalizar y enviar pedido" pregunta si está seguro y, al confirmar, abre WhatsApp con el mensaje escrito para el local. No se cobra nada.
+
+Al confirmar, el pedido también queda en la tabla `pedidos` y el local lo ve en `/panel/pedidos`, con productos, precios, entrega y aclaraciones. Se guarda aunque el cliente después no mande el mensaje, porque WhatsApp no avisa si lo mandó. Los clientes solo pueden crear pedidos, con la función `crear_pedido` de la base, que toma los nombres y precios del menú y acepta hasta 20 por minuto y 500 por día para cada local. Solo el administrador de ese local los puede leer.
 
 El pedido va al teléfono de los datos del local, que tiene que ser un celular uruguayo (`099 123 456`) o un número con `+` y código de país. Es obligatorio para guardar los datos del local. Si un local todavía no lo cargó, su menú se ve sin botones para pedir, con un aviso para el cliente, y el panel se lo reclama. Los locales de ejemplo siguen la misma regla.
 

@@ -907,3 +907,61 @@
   color: inherit;
   font-size: 14px;
 }
+
+/* Los pedidos que llegaron, con su detalle. */
+.pedidos {
+  max-width: 640px;
+  margin-top: 20px;
+}
+
+.pedidos summary span {
+  width: 100%;
+}
+
+.lineas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.lineas b {
+  flex: none;
+  min-width: 32px;
+}
+
+.lineas span {
+  overflow-wrap: anywhere;
+}
+
+.lineas b + span {
+  flex: 1;
+  min-width: 0;
+}
+
+.lineas span:last-child {
+  flex: none;
+}
+
+.lineas small {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 15px;
+}
+
+.detalle {
+  padding-top: 14px;
+  border-top: 1px solid var(--linea);
+}
+
+.detalle dt {
+  color: var(--texto-suave);
+  font-size: 15px;
+}
+
+.detalle dd {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

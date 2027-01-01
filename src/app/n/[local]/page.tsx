@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AlDia } from "@/app/al-dia";
 import { Insignia } from "@/app/marco";
 import { BotonTema } from "@/app/tema";
 import { Tinte } from "@/app/tinte";
 import { buscarCategorias, buscarLocal } from "@/menu";
 import { numeroWhatsApp } from "@/whatsapp";
-import { AlDia } from "./al-dia";
 import styles from "./menu.module.css";
 import { Mostrador } from "./mostrador";
 import { Pedido } from "./pedido";
