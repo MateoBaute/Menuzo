@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { createContext, type MouseEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import type { PedidoNuevo, Producto } from "@/menu";
 import { formatearPrecio } from "@/precio";
 import { enlaceWhatsApp } from "@/whatsapp";
@@ -50,6 +50,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
   const campoEntrega = useRef<HTMLInputElement>(null);
   const campoDireccion = useRef<HTMLInputElement>(null);
   const dialogo = useRef<HTMLDialogElement>(null);
+  const confirmacion = useRef<HTMLDialogElement>(null);
   const clave = `pedido-${local.id}`;
 
   // El pedido sobrevive a recargar la página y se olvida al cerrar la pestaña.
@@ -116,7 +117,8 @@ export function Pedido({ local, numero, productos, children }: Props) {
   ].join("\n\n");
 
   /** Deja el pedido en el panel del local. Si falla, el de WhatsApp sale igual. */
-  function registrar(entrega: Entrega) {
+  function registrar() {
+    if (!entrega) return;
     const ahora = Date.now();
     let id: string = crypto.randomUUID();
     try {
@@ -141,16 +143,15 @@ export function Pedido({ local, numero, productos, children }: Props) {
     );
   }
 
-  /** Guarda el pedido o, si falta un dato, frena el envío y lleva al cliente a completarlo. */
-  function enviar(evento: MouseEvent) {
+  /** Pregunta si está seguro o, si falta un dato, lleva al cliente a completarlo. */
+  function confirmar() {
     const dato = !entrega
       ? "entrega"
       : entrega === "delivery" && !direccion.trim()
         ? "direccion"
         : null;
     setFalta(dato);
-    if (entrega && !dato) return registrar(entrega);
-    evento.preventDefault();
+    if (!dato) return confirmacion.current?.showModal();
     (dato === "entrega" ? campoEntrega : campoDireccion).current?.focus();
   }
 
@@ -273,15 +274,9 @@ export function Pedido({ local, numero, productos, children }: Props) {
           )}
           {disponibles.length > 0 && (
             <>
-              <a
-                className={styles.enviar}
-                href={enlaceWhatsApp(numero, mensaje)}
-                target="_blank"
-                rel="noreferrer"
-                onClick={enviar}
-              >
+              <button type="button" className={styles.enviar} onClick={confirmar}>
                 Finalizar y enviar pedido
-              </a>
+              </button>
               <p className={styles.ayuda}>
                 Se abre WhatsApp con el pedido escrito. Falta que toques enviar. El local también
                 lo guarda en su panel.
@@ -291,6 +286,41 @@ export function Pedido({ local, numero, productos, children }: Props) {
           <button type="button" className={styles.vaciar} onClick={() => guardar([])}>
             Vaciar pedido
           </button>
+        </div>
+      </dialog>
+      <dialog
+        ref={confirmacion}
+        className={styles.confirmacion}
+        aria-labelledby="titulo-confirmacion"
+        onClick={(evento) => {
+          if (evento.target === evento.currentTarget) evento.currentTarget.close();
+        }}
+      >
+        <div>
+          <h2 id="titulo-confirmacion">¿Seguro que querés enviar el pedido?</h2>
+          <p>
+            Son {formatearPrecio(total)}
+            {entrega === "delivery"
+              ? `, sin contar el envío, para delivery a ${direccion.trim()}.`
+              : " y pasás a retirarlo por el local."}
+          </p>
+          <div>
+            <button type="button" onClick={() => confirmacion.current?.close()}>
+              Volver
+            </button>
+            {/* Es un enlace para que el celular abra WhatsApp sin bloquearlo. */}
+            <a
+              href={enlaceWhatsApp(numero, mensaje)}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => {
+                registrar();
+                confirmacion.current?.close();
+              }}
+            >
+              Sí, enviar
+            </a>
+          </div>
         </div>
       </dialog>
     </ContextoPedido>

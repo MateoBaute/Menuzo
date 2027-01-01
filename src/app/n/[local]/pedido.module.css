@@ -139,8 +139,62 @@
   overscroll-behavior: contain;
 }
 
-.dialogo::backdrop {
+.dialogo::backdrop,
+.confirmacion::backdrop {
   background: rgb(0 0 0 / 55%);
+}
+
+/* La pregunta antes de enviar, centrada sobre el pedido. */
+.confirmacion {
+  width: calc(100% - 40px);
+  max-width: 400px;
+  margin: auto;
+  border: 0;
+  border-radius: 28px;
+  background: var(--fondo);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+}
+
+.confirmacion > div {
+  padding: 24px;
+}
+
+.confirmacion h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.confirmacion p {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.confirmacion > div > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.confirmacion button,
+.confirmacion a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--superficie-fuerte);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirmacion a {
+  background: var(--marca);
+  color: var(--sobre-marca);
 }
 
 .contenido {
