@@ -20,5 +20,6 @@ export const NUMERO_INVALIDO =
 
 /** Abre WhatsApp con el mensaje escrito para ese número. */
 export function enlaceWhatsApp(numero: string, mensaje: string) {
-  return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+  // No se usa wa.me: al pasar a esta misma dirección, rompe los emojis.
+  return `https://api.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(mensaje)}`;
 }
