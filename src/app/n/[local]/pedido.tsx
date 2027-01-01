@@ -104,9 +104,9 @@ export function Pedido({ local, numero, productos, children }: Props) {
 
   // Con el formato de WhatsApp: *negrita*, "- " para listas y "> " para citas.
   const mensaje = [
-    `👋 ¡Hola, *${local.nombre.trim()}*! Quiero hacer este pedido:`,
+    `¡Hola, *${local.nombre.trim()}* 👋! Quiero hacer este pedido:`,
     [
-      "🧾 *Detalle*",
+      "*Detalle*",
       ...disponibles.map(
         (linea) => `- ${linea.cantidad} x ${titulo(linea)}: ${formatearPrecio(linea.subtotal)}`,
       ),
@@ -116,7 +116,7 @@ export function Pedido({ local, numero, productos, children }: Props) {
       ? [`📝 *Aclaraciones*\n${aclaracion.trim().replace(/^/gm, "> ")}`]
       : []),
     entrega === "delivery"
-      ? `🛵 *Delivery*\n📍 ${direccion.trim()}\n¿El envío tiene costo extra?`
+      ? `*Delivery*\n📍 ${direccion.trim()}\n¿El envío tiene costo extra?`
       : "🏪 *Retiro en el local*",
     "¡Muchas gracias!",
   ].join("\n\n");
