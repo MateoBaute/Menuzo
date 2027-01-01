@@ -57,6 +57,14 @@ function distinguir(color: string, fondo: string, extremo: string, minimo: numbe
   return extremo;
 }
 
+/** El fondo de la página en cada tema. Son los mismos "--fondo" de src/app/colores.module.css. */
+export function fondosDeColores(principal: string) {
+  return {
+    claro: mezclar(principal, "#ffffff", 0.13),
+    oscuro: mezclar(principal, "#0e0a09", 0.16),
+  };
+}
+
 /**
  * Las variables que usa src/app/colores.module.css. El principal tiñe el fondo en los dos temas.
  * En claro los botones van con el principal y el acento marca la categoría que se mira; en
@@ -64,14 +72,13 @@ function distinguir(color: string, fondo: string, extremo: string, minimo: numbe
  */
 export function variablesDeColores(principal: string, acento: string) {
   const claro = "#ffffff";
-  const fondoClaro = mezclar(principal, claro, 0.13);
-  const fondoOscuro = mezclar(principal, "#0e0a09", 0.16);
+  const fondo = fondosDeColores(principal);
   const superficieOscura = mezclar(principal, "#1d1615", 0.24);
   const colores = {
     "marca-claro": distinguir(principal, claro, "#000000", 1.4),
-    "segundo-claro": distinguir(acento, fondoClaro, "#000000", 1.2),
+    "segundo-claro": distinguir(acento, fondo.claro, "#000000", 1.2),
     "marca-oscuro": distinguir(acento, superficieOscura, claro, 2),
-    "segundo-oscuro": distinguir(principal, fondoOscuro, claro, 1.4),
+    "segundo-oscuro": distinguir(principal, fondo.oscuro, claro, 1.4),
   };
   return Object.fromEntries([
     ["--principal", principal],

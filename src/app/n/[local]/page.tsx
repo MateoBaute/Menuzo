@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import colores from "@/app/colores.module.css";
 import { Insignia } from "@/app/marco";
 import { BotonTema } from "@/app/tema";
-import { variablesDeColores } from "@/colores";
+import { Tinte } from "@/app/tinte";
 import { buscarCategorias, buscarLocal } from "@/menu";
 import { numeroWhatsApp } from "@/whatsapp";
 import { AlDia } from "./al-dia";
@@ -85,10 +84,7 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
   );
 
   return (
-    <div
-      className={`${colores.menu} ${styles.pagina}`}
-      style={variablesDeColores(local.color_principal, local.color_acento)}
-    >
+    <Tinte local={local} className={styles.pagina}>
       <AlDia />
       {numero ? (
         <Pedido
@@ -110,6 +106,6 @@ export default async function Menu({ params }: PageProps<"/n/[local]">) {
       ) : (
         contenido
       )}
-    </div>
+    </Tinte>
   );
 }

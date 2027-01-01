@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Marco } from "@/app/marco";
 import { crearSupabase } from "@/supabase";
+import { buscarColores } from "../colores";
 import styles from "../panel.module.css";
 import { AgregarCategoria, BorrarCategoria, EditarCategoria } from "./formularios";
 
@@ -19,15 +20,18 @@ export default async function Categorias() {
   const { data: sesion } = await supabase.auth.getClaims();
   if (!sesion) redirect("/panel/entrar");
 
-  const { data: categorias, error } = await supabase
-    .from("categorias")
-    .select("id, nombre, descripcion, productos(count)")
-    .order("orden")
-    .overrideTypes<Categoria[], { merge: false }>();
+  const [{ data: categorias, error }, colores] = await Promise.all([
+    supabase
+      .from("categorias")
+      .select("id, nombre, descripcion, productos(count)")
+      .order("orden")
+      .overrideTypes<Categoria[], { merge: false }>(),
+    buscarColores(supabase),
+  ]);
   if (error) throw error;
 
   return (
-    <Marco apartado="/panel/categorias" conSesion>
+    <Marco apartado="/panel/categorias" conSesion colores={colores}>
       <main className={styles.pagina}>
         <h1>Categorías</h1>
         <p>Agrupan los productos de tu menú, por ejemplo Pizzas o Bebidas.</p>

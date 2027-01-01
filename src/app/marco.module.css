@@ -1,3 +1,15 @@
+/* El panel de un local: los colores de Menuzo pasan a ser los suyos. */
+.delLocal {
+  --menuzo: var(--marca);
+  --sobre-menuzo: var(--sobre-marca);
+  --destacado: var(--segundo);
+  --sobre-destacado: var(--sobre-segundo);
+  --error-fondo: var(--superficie);
+  min-height: 100dvh;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
 .barra {
   position: sticky;
   top: 0;

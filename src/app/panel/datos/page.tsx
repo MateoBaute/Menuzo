@@ -36,7 +36,7 @@ export default async function Datos() {
   const suya = verificacion.data?.email === email ? verificacion.data : null;
 
   return (
-    <Marco apartado="/panel/datos" conSesion>
+    <Marco apartado="/panel/datos" conSesion colores={local}>
       <main className={`${styles.pagina} ${styles.angosta}`}>
         <h1>Datos del local</h1>
         {email && !verificacion.error && (
