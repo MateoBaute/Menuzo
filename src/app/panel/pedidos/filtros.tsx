@@ -1,9 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { startTransition, useOptimistic } from "react";
+import { startTransition, useOptimistic, useRef, useState } from "react";
 import { Despliegue, Marcador } from "@/app/animaciones";
+import { fechaLarga } from "@/fechas";
 import styles from "../panel.module.css";
+import { Calendario } from "./calendario";
+import calendario from "./calendario.module.css";
 
 const OPCIONES = [
   { ver: "hoy", nombre: "Hoy" },
@@ -19,6 +22,8 @@ export function Filtros({ filtro, hoy }: { filtro: Filtro; hoy: string }) {
   const router = useRouter();
   // El botón responde al tocarlo, sin esperar a que lleguen los pedidos.
   const [{ ver, fecha }, setElegido] = useOptimistic(filtro);
+  const [abierto, setAbierto] = useState(false);
+  const boton = useRef<HTMLButtonElement>(null);
 
   function elegir(nuevo: Filtro) {
     startTransition(() => {
@@ -36,24 +41,42 @@ export function Filtros({ filtro, hoy }: { filtro: Filtro; hoy: string }) {
             key={opcion.ver}
             type="button"
             aria-current={opcion.ver === ver ? "true" : undefined}
-            onClick={() => elegir({ ver: opcion.ver, fecha: hoy })}
+            onClick={() => {
+              if (opcion.ver === "fecha") setAbierto(true);
+              // Volver a tocar "Por fecha" no cambia el día que ya se eligió.
+              if (opcion.ver !== ver) elegir({ ver: opcion.ver, fecha: hoy });
+            }}
           >
             {opcion.ver === ver && <Marcador grupo="filtros-de-pedidos" />}
             {opcion.nombre}
           </button>
         ))}
       </div>
-      <Despliegue abierto={ver === "fecha"} className={`${styles.formulario} ${styles.porFecha}`}>
-        <label>
-          Elegí el día
-          <input
-            type="date"
-            value={fecha}
-            max={hoy}
-            // Vacía es cuando se la borra o está a medio escribir.
-            onChange={({ target }) => target.value && elegir({ ver: "fecha", fecha: target.value })}
+      <Despliegue abierto={ver === "fecha"} className={calendario.porFecha}>
+        <button
+          ref={boton}
+          type="button"
+          className={calendario.elegido}
+          aria-expanded={abierto}
+          onClick={() => setAbierto(!abierto)}
+        >
+          {fechaLarga(fecha)}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5h16M8 3v4M16 3v4M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
+          </svg>
+        </button>
+        <Despliegue abierto={abierto}>
+          <Calendario
+            fecha={fecha}
+            hasta={hoy}
+            alElegir={(dia) => {
+              elegir({ ver: "fecha", fecha: dia });
+              setAbierto(false);
+              // El día tocado desaparece: sin esto, quien usa el teclado pierde el lugar.
+              boton.current?.focus({ preventScroll: true });
+            }}
           />
-        </label>
+        </Despliegue>
       </Despliegue>
     </>
   );

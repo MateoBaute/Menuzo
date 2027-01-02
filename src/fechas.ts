@@ -55,3 +55,26 @@ export function esFecha(texto: unknown): texto is string {
   const dia = new Date(`${texto}T00:00:00Z`);
   return !Number.isNaN(dia.getTime()) && dia.toISOString().startsWith(texto);
 }
+
+export const MESES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "setiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
+
+const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+/** "Viernes 1 de enero de 2027". Sin Intl, que puede escribirla distinto en cada navegador. */
+export function fechaLarga(fecha: string) {
+  const dia = new Date(`${fecha}T00:00:00Z`);
+  return `${DIAS[dia.getUTCDay()]} ${dia.getUTCDate()} de ${MESES[dia.getUTCMonth()]} de ${dia.getUTCFullYear()}`;
+}
