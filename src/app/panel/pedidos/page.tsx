@@ -3,15 +3,24 @@ import { redirect } from "next/navigation";
 import { AlDia } from "@/app/al-dia";
 import { Desplegable } from "@/app/animaciones";
 import { Marco } from "@/app/marco";
-import { formatearMomento } from "@/fechas";
+import {
+  esFecha,
+  formatearFecha,
+  formatearMomento,
+  hoy,
+  inicioDelDia,
+  lunesDe,
+  sumarDias,
+} from "@/fechas";
 import { formatearPrecio } from "@/precio";
 import { crearSupabase } from "@/supabase";
 import { buscarColores } from "../colores";
 import styles from "../panel.module.css";
+import { type Filtro, Filtros } from "./filtros";
 
 export const metadata: Metadata = { title: "Pedidos | Menuzo" };
 
-const MAXIMO = 100;
+const MAXIMO = 300;
 
 type Pedido = {
   id: string;
@@ -23,7 +32,21 @@ type Pedido = {
   total: number;
 };
 
-export default async function Pedidos() {
+/** Lo que se eligió en Filtros. Sin nada elegido, o con algo mal escrito, se ven los de hoy. */
+function leerFiltro({ ver, fecha }: Awaited<PageProps<"/panel/pedidos">["searchParams"]>): Filtro {
+  if (ver === "fecha" && esFecha(fecha)) return { ver, fecha };
+  return { ver: ver === "semana" ? ver : "hoy", fecha: hoy() };
+}
+
+const SIN_PEDIDOS = {
+  hoy: () => "Todavía no hay pedidos hoy. Cuando un cliente te mande uno, aparece acá.",
+  semana: () => "Todavía no hay pedidos esta semana. Cuando un cliente te mande uno, aparece acá.",
+  fecha: (fecha: string) => `No hay pedidos del ${formatearFecha(fecha)}.`,
+};
+
+export default async function Pedidos({ searchParams }: PageProps<"/panel/pedidos">) {
+  const filtro = leerFiltro(await searchParams);
+  const desde = filtro.ver === "semana" ? lunesDe(filtro.fecha) : filtro.fecha;
   const supabase = await crearSupabase();
   const { data: sesion } = await supabase.auth.getClaims();
   if (!sesion) redirect("/panel/entrar");
@@ -33,6 +56,8 @@ export default async function Pedidos() {
     supabase
       .from("pedidos")
       .select("id, creado_en, entrega, direccion, aclaracion, lineas, total")
+      .gte("creado_en", inicioDelDia(desde))
+      .lt("creado_en", inicioDelDia(sumarDias(filtro.fecha, 1)))
       .order("creado_en", { ascending: false })
       .limit(MAXIMO)
       .overrideTypes<Pedido[], { merge: false }>(),
@@ -45,17 +70,18 @@ export default async function Pedidos() {
       <AlDia cada={30} />
       <main className={styles.pagina}>
         <h1>Pedidos</h1>
+        <Filtros filtro={filtro} hoy={hoy()} />
         {pedidos.length === 0 ? (
           <div className={styles.vacio}>
-            <p>Todavía no hay pedidos. Cuando un cliente te mande uno, aparece acá.</p>
+            <p>{SIN_PEDIDOS[filtro.ver](filtro.fecha)}</p>
           </div>
         ) : (
           <>
-            <p>
+            <p className={styles.indicacion}>
               Tocá un pedido para ver el detalle. Confirmalo por WhatsApp: acá aparece aunque el
               cliente no haya llegado a mandarte el mensaje.
             </p>
-            <ul className={styles.pedidos}>
+            <ul key={`${filtro.ver} ${filtro.fecha}`} className={`${styles.pedidos} aparece`}>
               {pedidos.map((pedido) => (
                 <li key={pedido.id} className={styles.desplegable}>
                   <FichaPedido pedido={pedido} />
@@ -63,7 +89,10 @@ export default async function Pedidos() {
               ))}
             </ul>
             {pedidos.length === MAXIMO && (
-              <p className={styles.ayuda}>Se muestran los últimos {MAXIMO} pedidos.</p>
+              <p className={styles.ayuda}>
+                Se muestran los últimos {MAXIMO} pedidos.
+                {filtro.ver === "semana" && " Para ver los anteriores, elegí una fecha."}
+              </p>
             )}
           </>
         )}
